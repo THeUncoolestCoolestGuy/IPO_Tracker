@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-11-30T07:00:49.564824+00:00",
+  "_cached_at": "2026-11-30T16:30:54.655702+00:00",
   "data": [
     {
       "name": "Shree Siddhivinayak Greentech Industries",
@@ -13,35 +13,35 @@
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "25 Nov - 27 Nov"
+      "est_listing": "+0.7%"
     },
     {
       "name": "Foodlink F&B Holdings",
       "type": "Mainboard",
       "price_band": "₹181 - ₹191",
       "price_upper": 191.0,
-      "gmp_rs": 3.0,
-      "gmp_percent": 1.57,
+      "gmp_rs": 1.0,
+      "gmp_percent": 0.52,
       "date_range": "30 Nov 2026",
       "start_date": "30 Nov 2026",
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "26 Nov - 30 Nov"
+      "est_listing": "+0.52%"
     },
     {
       "name": "Airpro Technology",
       "type": "Mainboard",
       "price_band": "₹99",
       "price_upper": 99.0,
-      "gmp_rs": 1.0,
-      "gmp_percent": 1.01,
+      "gmp_rs": 3.0,
+      "gmp_percent": 3.03,
       "date_range": "30 Nov 2026",
       "start_date": "30 Nov 2026",
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "27 Nov - 1 Dec"
+      "est_listing": "+3.03%"
     },
     {
       "name": "A J Packaging",
@@ -55,7 +55,7 @@
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "1 Dec - 3 Dec"
+      "est_listing": "+11.11%"
     },
     {
       "name": "Matangi Rubber",
@@ -69,7 +69,7 @@
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "1 Dec - 3 Dec"
+      "est_listing": "+16.28%"
     },
     {
       "name": "Swara Baby Products",
@@ -83,21 +83,21 @@
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "2 Dec - 4 Dec"
+      "est_listing": "+0.9%"
     },
     {
       "name": "Monomark Engineering",
       "type": "Mainboard",
       "price_band": "₹60 - ₹65",
       "price_upper": 65.0,
-      "gmp_rs": 18.0,
-      "gmp_percent": 27.69,
+      "gmp_rs": 17.0,
+      "gmp_percent": 26.15,
       "date_range": "30 Nov 2026",
       "start_date": "30 Nov 2026",
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "2 Dec - 4 Dec"
+      "est_listing": "+26.15%"
     },
     {
       "name": "Vishwas Refoils & Consumer",
@@ -111,35 +111,35 @@
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "3 Dec - 7 Dec"
+      "est_listing": "+3.33%"
     },
     {
       "name": "Encube Ethicals",
       "type": "Mainboard",
       "price_band": "₹625 - ₹657",
       "price_upper": 657.0,
-      "gmp_rs": 150.0,
-      "gmp_percent": 22.83,
+      "gmp_rs": 166.0,
+      "gmp_percent": 25.27,
       "date_range": "30 Nov 2026",
       "start_date": "30 Nov 2026",
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "3 Dec - 7 Dec"
+      "est_listing": "+25.27%"
     },
     {
-      "name": "Integris Medtech",
+      "name": "Tmc Transformers",
       "type": "Mainboard",
-      "price_band": "₹450 - ₹473",
-      "price_upper": 473.0,
-      "gmp_rs": 80.0,
-      "gmp_percent": 16.91,
+      "price_band": "₹0",
+      "price_upper": 0.0,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
       "date_range": "30 Nov 2026",
       "start_date": "30 Nov 2026",
       "last_filing_date": "30 Nov 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "4 Dec - 8 Dec"
+      "est_listing": "—"
     }
   ]
 }
