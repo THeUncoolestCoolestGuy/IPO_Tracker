@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-01T07:00:53.924065+00:00",
+  "_cached_at": "2026-12-01T16:30:56.844601+00:00",
   "data": [
     {
       "name": "Shree Siddhivinayak Greentech Industries",
@@ -34,14 +34,14 @@
       "type": "Mainboard",
       "price_band": "₹99",
       "price_upper": 99.0,
-      "gmp_rs": 1.0,
-      "gmp_percent": 1.01,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
       "date_range": "1 Dec 2026",
       "start_date": "1 Dec 2026",
       "last_filing_date": "1 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+1.01%"
+      "est_listing": "0%"
     },
     {
       "name": "A J Packaging",
@@ -118,28 +118,28 @@
       "type": "Mainboard",
       "price_band": "₹625 - ₹657",
       "price_upper": 657.0,
-      "gmp_rs": 163.0,
-      "gmp_percent": 24.81,
+      "gmp_rs": 165.0,
+      "gmp_percent": 25.11,
       "date_range": "1 Dec 2026",
       "start_date": "1 Dec 2026",
       "last_filing_date": "1 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+24.81%"
+      "est_listing": "+25.11%"
     },
     {
       "name": "Tmc Transformers",
       "type": "Mainboard",
       "price_band": "₹611 - ₹642",
       "price_upper": 642.0,
-      "gmp_rs": 85.0,
-      "gmp_percent": 13.24,
+      "gmp_rs": 56.0,
+      "gmp_percent": 8.72,
       "date_range": "1 Dec 2026",
       "start_date": "1 Dec 2026",
       "last_filing_date": "1 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+13.24%"
+      "est_listing": "+8.72%"
     }
   ]
 }
