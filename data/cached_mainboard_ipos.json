@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-02T07:01:01.039680+00:00",
+  "_cached_at": "2026-12-02T16:36:01.045313+00:00",
   "data": [
     {
       "name": "Foodlink F&B Holdings",
@@ -34,56 +34,56 @@
       "type": "Mainboard",
       "price_band": "₹175 - ₹180",
       "price_upper": 180.0,
-      "gmp_rs": 26.0,
-      "gmp_percent": 14.44,
+      "gmp_rs": 21.0,
+      "gmp_percent": 11.67,
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+14.44%"
+      "est_listing": "+11.67%"
     },
     {
       "name": "Matangi Rubber",
       "type": "Mainboard",
       "price_band": "₹163 - ₹172",
       "price_upper": 172.0,
-      "gmp_rs": 34.0,
-      "gmp_percent": 19.77,
+      "gmp_rs": 35.0,
+      "gmp_percent": 20.35,
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+19.77%"
+      "est_listing": "+20.35%"
     },
     {
       "name": "Swara Baby Products",
       "type": "Mainboard",
       "price_band": "₹105 - ₹111",
       "price_upper": 111.0,
-      "gmp_rs": 1.0,
-      "gmp_percent": 0.9,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+0.9%"
+      "est_listing": "0%"
     },
     {
       "name": "Monomark Engineering",
       "type": "Mainboard",
       "price_band": "₹60 - ₹65",
       "price_upper": 65.0,
-      "gmp_rs": 15.0,
-      "gmp_percent": 23.08,
+      "gmp_rs": 18.0,
+      "gmp_percent": 27.69,
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+23.08%"
+      "est_listing": "+27.69%"
     },
     {
       "name": "Vishwas Refoils & Consumer",
@@ -104,28 +104,28 @@
       "type": "Mainboard",
       "price_band": "₹625 - ₹657",
       "price_upper": 657.0,
-      "gmp_rs": 183.0,
-      "gmp_percent": 27.85,
+      "gmp_rs": 167.0,
+      "gmp_percent": 25.42,
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+27.85%"
+      "est_listing": "+25.42%"
     },
     {
       "name": "Integris Medtech",
       "type": "Mainboard",
       "price_band": "₹450 - ₹473",
       "price_upper": 473.0,
-      "gmp_rs": 22.0,
-      "gmp_percent": 4.65,
+      "gmp_rs": 15.0,
+      "gmp_percent": 3.17,
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+4.65%"
+      "est_listing": "+3.17%"
     },
     {
       "name": "Travelstack Tech",
