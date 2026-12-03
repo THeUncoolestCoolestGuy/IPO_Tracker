@@ -1,20 +1,6 @@
 {
-  "_cached_at": "2026-12-02T16:36:01.045313+00:00",
+  "_cached_at": "2026-12-03T02:30:52.886525+00:00",
   "data": [
-    {
-      "name": "Foodlink F&B Holdings",
-      "type": "Mainboard",
-      "price_band": "₹181 - ₹191",
-      "price_upper": 191.0,
-      "gmp_rs": 1.0,
-      "gmp_percent": 0.52,
-      "date_range": "2 Dec 2026",
-      "start_date": "2 Dec 2026",
-      "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
-      "est_listing": "+0.52%"
-    },
     {
       "name": "Airpro Technology",
       "type": "Mainboard",
@@ -25,8 +11,8 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "0%"
     },
     {
@@ -39,8 +25,8 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+11.67%"
     },
     {
@@ -53,23 +39,9 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+20.35%"
-    },
-    {
-      "name": "Swara Baby Products",
-      "type": "Mainboard",
-      "price_band": "₹105 - ₹111",
-      "price_upper": 111.0,
-      "gmp_rs": 0.0,
-      "gmp_percent": 0.0,
-      "date_range": "2 Dec 2026",
-      "start_date": "2 Dec 2026",
-      "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
-      "est_listing": "0%"
     },
     {
       "name": "Monomark Engineering",
@@ -81,9 +53,23 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+27.69%"
+    },
+    {
+      "name": "Swara Baby Products",
+      "type": "Mainboard",
+      "price_band": "₹105 - ₹111",
+      "price_upper": 111.0,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "2 Dec 2026",
+      "start_date": "2 Dec 2026",
+      "last_filing_date": "2 Dec 2026",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "0%"
     },
     {
       "name": "Vishwas Refoils & Consumer",
@@ -95,8 +81,8 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+3.33%"
     },
     {
@@ -109,8 +95,8 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+25.42%"
     },
     {
@@ -123,8 +109,8 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+3.17%"
     },
     {
@@ -137,9 +123,23 @@
       "date_range": "2 Dec 2026",
       "start_date": "2 Dec 2026",
       "last_filing_date": "2 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "0%"
+    },
+    {
+      "name": "Tmc Transformers",
+      "type": "Mainboard",
+      "price_band": "₹611 - ₹642",
+      "price_upper": 642.0,
+      "gmp_rs": 29.0,
+      "gmp_percent": 4.52,
+      "date_range": "2 Dec 2026",
+      "start_date": "2 Dec 2026",
+      "last_filing_date": "2 Dec 2026",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "+4.52%"
     }
   ]
 }
