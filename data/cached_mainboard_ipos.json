@@ -1,19 +1,19 @@
 {
-  "_cached_at": "2026-12-04T07:01:06.929403+00:00",
+  "_cached_at": "2026-12-04T16:30:51.011419+00:00",
   "data": [
     {
       "name": "A J Packaging",
       "type": "Mainboard",
       "price_band": "₹175 - ₹180",
       "price_upper": 180.0,
-      "gmp_rs": 14.0,
-      "gmp_percent": 7.78,
+      "gmp_rs": 10.0,
+      "gmp_percent": 5.56,
       "date_range": "4 Dec 2026",
       "start_date": "4 Dec 2026",
       "last_filing_date": "4 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+7.78%"
+      "est_listing": "+5.56%"
     },
     {
       "name": "Matangi Rubber",
@@ -48,14 +48,14 @@
       "type": "Mainboard",
       "price_band": "₹60 - ₹65",
       "price_upper": 65.0,
-      "gmp_rs": 18.0,
-      "gmp_percent": 27.69,
+      "gmp_rs": 20.0,
+      "gmp_percent": 30.77,
       "date_range": "4 Dec 2026",
       "start_date": "4 Dec 2026",
       "last_filing_date": "4 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+27.69%"
+      "est_listing": "+30.77%"
     },
     {
       "name": "Vishwas Refoils & Consumer",
@@ -76,14 +76,14 @@
       "type": "Mainboard",
       "price_band": "₹625 - ₹657",
       "price_upper": 657.0,
-      "gmp_rs": 204.0,
-      "gmp_percent": 31.05,
+      "gmp_rs": 227.0,
+      "gmp_percent": 34.55,
       "date_range": "4 Dec 2026",
       "start_date": "4 Dec 2026",
       "last_filing_date": "4 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+31.05%"
+      "est_listing": "+34.55%"
     },
     {
       "name": "Travelstack Tech",
@@ -104,14 +104,14 @@
       "type": "Mainboard",
       "price_band": "₹611 - ₹642",
       "price_upper": 642.0,
-      "gmp_rs": 35.0,
-      "gmp_percent": 5.45,
+      "gmp_rs": 29.0,
+      "gmp_percent": 4.52,
       "date_range": "4 Dec 2026",
       "start_date": "4 Dec 2026",
       "last_filing_date": "4 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+5.45%"
+      "est_listing": "+4.52%"
     },
     {
       "name": "Shree Balajee Tapes & Packaging",
@@ -132,14 +132,14 @@
       "type": "Mainboard",
       "price_band": "₹450 - ₹473",
       "price_upper": 473.0,
-      "gmp_rs": 22.0,
-      "gmp_percent": 4.65,
+      "gmp_rs": 16.0,
+      "gmp_percent": 3.38,
       "date_range": "4 Dec 2026",
       "start_date": "4 Dec 2026",
       "last_filing_date": "4 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+4.65%"
+      "est_listing": "+3.38%"
     }
   ]
 }
