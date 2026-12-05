@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-05T07:01:03.555136+00:00",
+  "_cached_at": "2026-12-05T16:30:49.201562+00:00",
   "data": [
     {
       "name": "A J Packaging",
@@ -20,14 +20,14 @@
       "type": "Mainboard",
       "price_band": "₹163 - ₹172",
       "price_upper": 172.0,
-      "gmp_rs": 23.0,
-      "gmp_percent": 13.37,
+      "gmp_rs": 22.0,
+      "gmp_percent": 12.79,
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+13.37%"
+      "est_listing": "+12.79%"
     },
     {
       "name": "Swara Baby Products",
@@ -100,18 +100,32 @@
       "est_listing": "+1.14%"
     },
     {
-      "name": "Tmc Transformers",
+      "name": "Integris Medtech",
       "type": "Mainboard",
-      "price_band": "₹611 - ₹642",
-      "price_upper": 642.0,
-      "gmp_rs": 28.0,
-      "gmp_percent": 4.36,
+      "price_band": "₹450 - ₹473",
+      "price_upper": 473.0,
+      "gmp_rs": 15.0,
+      "gmp_percent": 3.17,
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "+4.36%"
+      "est_listing": "+3.17%"
+    },
+    {
+      "name": "Tmc Transformers",
+      "type": "Mainboard",
+      "price_band": "₹611 - ₹642",
+      "price_upper": 642.0,
+      "gmp_rs": 31.0,
+      "gmp_percent": 4.83,
+      "date_range": "5 Dec 2026",
+      "start_date": "5 Dec 2026",
+      "last_filing_date": "5 Dec 2026",
+      "closing_today": true,
+      "status": "Open",
+      "est_listing": "+4.83%"
     },
     {
       "name": "Shree Balajee Tapes & Packaging",
@@ -126,20 +140,6 @@
       "closing_today": true,
       "status": "Open",
       "est_listing": "0%"
-    },
-    {
-      "name": "Integris Medtech",
-      "type": "Mainboard",
-      "price_band": "₹450 - ₹473",
-      "price_upper": 473.0,
-      "gmp_rs": 15.0,
-      "gmp_percent": 3.17,
-      "date_range": "5 Dec 2026",
-      "start_date": "5 Dec 2026",
-      "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
-      "est_listing": "+3.17%"
     }
   ]
 }
