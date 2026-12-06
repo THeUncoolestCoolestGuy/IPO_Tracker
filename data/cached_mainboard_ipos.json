@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-05T16:30:49.201562+00:00",
+  "_cached_at": "2026-12-06T02:30:44.911254+00:00",
   "data": [
     {
       "name": "A J Packaging",
@@ -11,8 +11,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+4.44%"
     },
     {
@@ -25,8 +25,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+12.79%"
     },
     {
@@ -39,8 +39,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "0%"
     },
     {
@@ -53,8 +53,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+30.77%"
     },
     {
@@ -67,8 +67,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+3.33%"
     },
     {
@@ -81,8 +81,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+34.25%"
     },
     {
@@ -95,8 +95,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+1.14%"
     },
     {
@@ -109,8 +109,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+3.17%"
     },
     {
@@ -123,8 +123,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "+4.83%"
     },
     {
@@ -137,8 +137,8 @@
       "date_range": "5 Dec 2026",
       "start_date": "5 Dec 2026",
       "last_filing_date": "5 Dec 2026",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "0%"
     }
   ]
