@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-06T07:35:40.311613+00:00",
+  "_cached_at": "2026-12-06T16:30:52.105597+00:00",
   "data": [
     {
       "name": "Social Worth Technologies",
@@ -138,8 +138,7 @@
       "ipo_size": "₹281.20 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru"
+        "InvestorGain"
       ]
     },
     {
@@ -213,14 +212,14 @@
       "type": "Mainboard",
       "price_band": "₹625 - ₹657",
       "price_upper": 657.0,
-      "gmp_rs": 229.0,
-      "gmp_percent": 34.86,
+      "gmp_rs": 222.0,
+      "gmp_percent": 33.79,
       "date_range": "3 Dec - 7 Dec",
       "start_date": "3 Dec",
       "last_filing_date": "7 Dec",
       "closing_today": false,
       "status": "Open",
-      "est_listing": "₹886 (34.86%)",
+      "est_listing": "₹879 (33.79%)",
       "subscription": "2.35x",
       "ipo_size": "₹2830.79 Cr",
       "source": "InvestorGain",
@@ -278,14 +277,14 @@
       "type": "Mainboard",
       "price_band": "₹163 - ₹172",
       "price_upper": 172.0,
-      "gmp_rs": 17.0,
-      "gmp_percent": 9.88,
+      "gmp_rs": 12.0,
+      "gmp_percent": 6.98,
       "date_range": "1 Dec - 3 Dec",
       "start_date": "1 Dec",
       "last_filing_date": "3 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹189 (9.88%)",
+      "est_listing": "₹184 (6.98%)",
       "subscription": "218.26x",
       "ipo_size": "₹125.16 Cr",
       "source": "InvestorGain",
@@ -313,6 +312,24 @@
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain"
+      ]
+    },
+    {
+      "name": "Gujarat Victory Forgings",
+      "type": "Mainboard",
+      "price_band": "₹152",
+      "price_upper": 152.0,
+      "gmp_rs": 17.0,
+      "gmp_percent": 11.18,
+      "date_range": "7 Dec - 9 Dec",
+      "start_date": "7 Dec",
+      "last_filing_date": "9 Dec",
+      "closing_today": false,
+      "status": "Upcoming",
+      "est_listing": "₹169 (11.18%)",
+      "source": "IPOGuru",
+      "gmp_sources": [
+        "IPOGuru"
       ]
     }
   ]
