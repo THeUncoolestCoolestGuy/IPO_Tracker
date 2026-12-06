@@ -123,6 +123,20 @@ def format_ipo_dates(ipo: Dict) -> str:
     return "TBA"
 
 
+def _format_gmp_pair(gmp_rs: float, gmp_pct: float) -> Tuple[str, str]:
+    """Format GMP rupee and percentage cleanly for positive, zero, and negative values."""
+    abs_rs = abs(gmp_rs)
+    rs_num = f"{abs_rs:.0f}" if abs_rs.is_integer() else f"{abs_rs:.1f}"
+    rs_str = f"-₹{rs_num}" if gmp_rs < 0 else f"₹{rs_num}"
+    if gmp_pct > 0:
+        pct_str = f"+{gmp_pct:.1f}%"
+    elif gmp_pct < 0:
+        pct_str = f"{gmp_pct:.1f}%"
+    else:
+        pct_str = "0.0%"
+    return rs_str, pct_str
+
+
 def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[Dict]] = None) -> str:
     """
     Format clean, spacious, visually appealing 8:00 AM IST Morning Alert.
@@ -150,15 +164,17 @@ def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[D
             for idx, ipo in enumerate(strong_ipos, 1):
                 name = ipo['name']
                 price = ipo['price_band']
-                gmp_rs = f"₹{ipo['gmp_rs']:.0f}" if ipo['gmp_rs'].is_integer() else f"₹{ipo['gmp_rs']:.1f}"
-                gmp_pct = f"+{ipo['gmp_percent']:.1f}%"
+                gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
                 ipo_dates = format_ipo_dates(ipo)
                 status = ipo['status'].upper()
+                sub = ipo.get("subscription", "")
                 closing_note = "  ⚠️ <b>(CLOSES TODAY!)</b>" if ipo.get("closing_today") else ""
 
                 lines.append(f"<b>{idx}. {name}</b>")
                 lines.append(f"   • <b>GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>) 🔥{closing_note}")
                 lines.append(f"   • <b>Price:</b> {price}")
+                if sub:
+                    lines.append(f"   • <b>Sub:</b> {sub}")
                 lines.append(f"   • <b>IPO Date:</b> {ipo_dates}")
                 lines.append(f"   • <b>Status:</b> {status}")
                 lines.append("")
@@ -170,11 +186,11 @@ def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[D
             for ipo in moderate_ipos:
                 name = ipo['name']
                 price = ipo['price_band']
-                gmp_rs = f"₹{ipo['gmp_rs']:.0f}" if ipo['gmp_rs'].is_integer() else f"₹{ipo['gmp_rs']:.1f}"
-                gmp_pct = f"+{ipo['gmp_percent']:.1f}%"
+                gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
                 closing_note = " ⚠️ <b>(CLOSES TODAY!)</b>" if ipo.get("closing_today") else ""
+                sub_note = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
                 ipo_dates = format_ipo_dates(ipo)
-                lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price} | Date: {ipo_dates}{closing_note}")
+                lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price}{sub_note} | Date: {ipo_dates}{closing_note}")
             lines.append("")
 
         closing_other = [ipo for ipo in active_ipos if ipo.get("closing_today") and ipo.get("gmp_percent", 0.0) < 10.0]
@@ -185,10 +201,10 @@ def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[D
             for ipo in closing_other:
                 name = ipo['name']
                 price = ipo['price_band']
-                gmp_rs = f"₹{ipo['gmp_rs']:.0f}" if ipo['gmp_rs'].is_integer() else f"₹{ipo['gmp_rs']:.1f}"
-                gmp_pct = f"+{ipo['gmp_percent']:.1f}%"
+                gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
+                sub_note = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
                 ipo_dates = format_ipo_dates(ipo)
-                lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price} | Date: {ipo_dates} ⚠️ (CLOSES TODAY!)")
+                lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price}{sub_note} | Date: {ipo_dates} ⚠️ (CLOSES TODAY!)")
             lines.append("")
     else:
         lines.append("ℹ️ <b>No Mainboard IPOs are currently active or closing today.</b>")
@@ -202,8 +218,7 @@ def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[D
         for idx, ipo in enumerate(upcoming_ipos, 1):
             name = ipo['name']
             price = ipo['price_band']
-            gmp_rs = f"₹{ipo['gmp_rs']:.0f}" if ipo['gmp_rs'].is_integer() else f"₹{ipo['gmp_rs']:.1f}"
-            gmp_pct = f"+{ipo['gmp_percent']:.1f}%"
+            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
             ipo_dates = format_ipo_dates(ipo)
             fire = " 🔥" if ipo.get("gmp_percent", 0.0) >= 15.0 else ""
 
@@ -217,6 +232,7 @@ def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[D
         lines.append("📅 <i>No new Mainboard IPOs scheduled to open in the next 1–2 days.</i>")
         lines.append("")
 
+    lines.append("<i>ℹ️ GMP values are unofficial grey-market estimates for reference only.</i>")
     lines.append("────────────────────────")
     lines.append("📲 <b>1-Click Apply:</b>")
     lines.append(
@@ -253,17 +269,22 @@ def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
         lines.append("")
         for ipo in closing_today:
             name = ipo['name']
-            gmp_rs = f"₹{ipo['gmp_rs']:.0f}" if ipo['gmp_rs'].is_integer() else f"₹{ipo['gmp_rs']:.1f}"
-            gmp_pct = f"+{ipo['gmp_percent']:.1f}%"
+            gmp_val_pct = ipo.get('gmp_percent', 0.0)
+            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), gmp_val_pct)
+            fire = " 🔥" if gmp_val_pct >= 15.0 else ""
+            sub = ipo.get("subscription", "")
             ipo_dates = format_ipo_dates(ipo)
             lines.append(f"<b>• {name}</b>")
-            lines.append(f"   • <b>GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>) 🔥")
+            lines.append(f"   • <b>GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>){fire}")
             lines.append(f"   • <b>Price Band:</b> {ipo['price_band']}")
+            if sub:
+                lines.append(f"   • <b>Sub:</b> {sub}")
             lines.append(f"   • <b>IPO Date:</b> {ipo_dates}")
             lines.append("   • <b>Cut-off:</b> TODAY at 5:00 PM IST")
             lines.append("")
 
         lines.append("⏰ <i>Submit your ASBA / UPI bid before 5:00 PM IST today!</i>")
+        lines.append("<i>ℹ️ GMP values are unofficial grey-market estimates for reference only.</i>")
         lines.append("")
         lines.append("────────────────────────")
         lines.append("📲 <b>1-Click Apply:</b>")
@@ -291,10 +312,11 @@ def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
             lines.append("")
             for ipo in strong_open:
                 name = ipo['name']
-                gmp_pct = f"+{ipo['gmp_percent']:.1f}%"
+                _, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
+                sub_str = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
                 ipo_dates = format_ipo_dates(ipo)
                 lines.append(f"<b>• {name}</b>")
-                lines.append(f"   • <b>GMP:</b> {gmp_pct}")
+                lines.append(f"   • <b>GMP:</b> {gmp_pct}{sub_str}")
                 lines.append(f"   • <b>IPO Date:</b> {ipo_dates}")
                 lines.append("")
 
@@ -302,10 +324,13 @@ def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
             lines.append("📊 <b>Moderate GMP OPEN (10% – 15%):</b>")
             lines.append("")
             for ipo in moderate_open:
+                _, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
+                sub_str = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
                 ipo_dates = format_ipo_dates(ipo)
-                lines.append(f"• <b>{ipo['name']}</b>: GMP <b>+{ipo['gmp_percent']:.1f}%</b> | Date: {ipo_dates}")
+                lines.append(f"• <b>{ipo['name']}</b>: GMP <b>{gmp_pct}</b>{sub_str} | Date: {ipo_dates}")
             lines.append("")
 
+        lines.append("<i>ℹ️ GMP values are unofficial grey-market estimates for reference only.</i>")
         lines.append("────────────────────────")
         lines.append("📲 <b>1-Click Apply:</b>")
         lines.append(

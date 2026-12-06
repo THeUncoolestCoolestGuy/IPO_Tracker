@@ -41,11 +41,13 @@ def _clean_text(text: str) -> str:
 
 
 def _parse_currency(val: str) -> float:
-    """Extract numeric value from currency string like '₹140', 'Rs. 239', '₹-'."""
+    """Extract numeric value from currency string like '₹140', '-₹10', 'Rs. 239', '₹-'."""
     if not val:
         return 0.0
-    val = val.replace("₹", "").replace("Rs.", "").replace(",", "").strip()
-    match = re.search(r"(\d+(?:\.\d+)?)", val)
+    cleaned = val.replace("₹", "").replace("Rs.", "").replace("Rs", "").replace(",", "").replace("+", "").strip()
+    # Normalize spaces between minus sign and digits e.g. '- 10' -> '-10'
+    cleaned = re.sub(r"-\s+(\d)", r"-\1", cleaned)
+    match = re.search(r"(-?\d+(?:\.\d+)?)", cleaned)
     if match:
         try:
             return float(match.group(1))
@@ -272,6 +274,7 @@ def fetch_mainboard_ipos_ipowatch() -> List[Dict]:
         "price": 3,
         "est_listing": 4,
         "date": 5,
+        "type": -1,
         "status": 6
     }
     has_status_col = False
@@ -283,8 +286,13 @@ def fetch_mainboard_ipos_ipowatch() -> List[Dict]:
             col_map["gmp"] = idx
         elif "price" in h_lower:
             col_map["price"] = idx
-        elif "listing" in h_lower or "gain" in h_lower:
+        elif "listing" in h_lower or "gain" in h_lower or "change" in h_lower or "%" in h_lower:
             col_map["est_listing"] = idx
+        elif "type" in h_lower or "category" in h_lower or "board" in h_lower:
+            col_map["type"] = idx
+        elif "updated" in h_lower:
+            # Never overwrite IPO application date column with 'LAST UPDATED' timestamp
+            continue
         elif "date" in h_lower:
             col_map["date"] = idx
         elif "status" in h_lower:
@@ -298,7 +306,15 @@ def fetch_mainboard_ipos_ipowatch() -> List[Dict]:
             continue
 
         raw_company_cell = cells[col_map["name"]] if col_map["name"] < len(cells) else ""
-        if not raw_company_cell or raw_company_cell.lower() in ("ipo name", "company"):
+        if not raw_company_cell or raw_company_cell.lower() in ("ipo name", "company", "name"):
+            continue
+
+        # Filter out SME / NSE Emerge / BSE SME rows using TYPE column or name
+        if 0 <= col_map["type"] < len(cells):
+            issue_type = cells[col_map["type"]].strip().lower()
+            if issue_type and ("sme" in issue_type or "emerge" in issue_type or "mainboard" not in issue_type):
+                continue
+        if re.search(r"\b(?:sme|nse\s+emerge|bse\s+sme)\b", raw_company_cell, re.IGNORECASE):
             continue
 
         # Clean name and extract embedded status (e.g. '(C)', 'Open', 'Upcoming')
@@ -317,15 +333,15 @@ def fetch_mainboard_ipos_ipowatch() -> List[Dict]:
         gmp_val = _parse_currency(raw_gmp)
         price_val = _parse_price_band(raw_price)
 
-        # Extract GMP % from est_listing like '₹158 (12.86%)' or calculate
+        # Extract GMP % from est_listing like '₹158 (12.86%)' or '+34.25%' or calculate
         gmp_pct = 0.0
-        pct_match = re.search(r"\(([\d\.]+)%\)", raw_listing)
+        pct_match = re.search(r"\(?([+-]?\d+(?:\.\d+)?)%\)?", raw_listing)
         if pct_match:
             try:
                 gmp_pct = float(pct_match.group(1))
             except ValueError:
                 gmp_pct = 0.0
-        elif price_val > 0 and gmp_val > 0:
+        elif price_val > 0 and gmp_val != 0:
             gmp_pct = round((gmp_val / price_val) * 100, 2)
 
         start_date, last_filing_date = _parse_dates(raw_date)
@@ -405,23 +421,28 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
             cells = [" ".join(c.get_text().split()) for c in row.find_all(["td", "th"])]
             if len(cells) < 9:
                 continue
-            raw_name = cells[0]
-            if "sme" in raw_name.lower():
-                continue  # Filter out SME issues
+            raw_name = cells[0].strip()
+            if not raw_name or raw_name.lower() in ("name", "ipo name", "company"):
+                continue
+            if re.search(r"(?:^|\s)(?:(?:bse|nse)\s+)?sme|emerge", raw_name, re.IGNORECASE):
+                continue  # Filter out SME / NSE Emerge issues (including SMEU/SMEO/SMEC badges)
 
             clean_name = re.sub(r"\s*(?:BSE|NSE)?\s*SME.*$", "", raw_name, flags=re.IGNORECASE)
+            clean_name = re.sub(r"\s*IPO(?:[OUC]|CT|CAllotted|Allotted)?\s*$", "", clean_name, flags=re.IGNORECASE).strip()
             clean_name = re.sub(r"\s*IPO.*$", "", clean_name, flags=re.IGNORECASE).strip()
             clean_name = re.sub(r"\s*(?:Limited|Ltd\.?)\s*$", "", clean_name, flags=re.IGNORECASE).strip()
             if not clean_name:
                 continue
 
             raw_gmp = cells[1]
+            raw_sub = cells[3]
             raw_price = cells[4]
+            raw_size = cells[5]
             raw_open = cells[7]
             raw_close = cells[8]
 
-            gmp_match = re.search(r"₹\s*([\d\.]+)\s*\(([\d\.]+)%\)", raw_gmp)
-            gmp_rs = float(gmp_match.group(1)) if gmp_match else 0.0
+            gmp_match = re.search(r"([+-]?₹?\s*[+-]?\d+(?:\.\d+)?)\s*\(([+-]?\d+(?:\.\d+)?)%\)", raw_gmp)
+            gmp_rs = _parse_currency(gmp_match.group(1)) if gmp_match else 0.0
             gmp_pct = float(gmp_match.group(2)) if gmp_match else 0.0
 
             p_match = re.search(r"([\d,]+)", raw_price)
@@ -432,6 +453,10 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
             start_date = f"{op.group(1)} {op.group(2)}" if op else "TBA"
             last_filing_date = f"{cl.group(1)} {cl.group(2)}" if cl else "TBA"
             date_range = f"{start_date} - {last_filing_date}" if start_date != "TBA" else "TBA"
+
+            sub_match = re.search(r"(\d+(?:\.\d+)?x)", raw_sub, re.IGNORECASE)
+            subscription = sub_match.group(1) if sub_match else ""
+            ipo_size = raw_size.strip() if "cr" in raw_size.lower() else ""
 
             ipo_dict = {
                 "name": clean_name,
@@ -445,7 +470,10 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
                 "last_filing_date": last_filing_date,
                 "closing_today": False,
                 "status": "Upcoming",
-                "est_listing": f"₹{price_val + gmp_rs:.0f} ({gmp_pct:.2f}%)" if price_val else ""
+                "est_listing": f"₹{price_val + gmp_rs:.0f} ({gmp_pct:.2f}%)" if price_val else "",
+                "subscription": subscription,
+                "ipo_size": ipo_size,
+                "source": "InvestorGain"
             }
             results.append(_recompute_ipo_status_and_closing(ipo_dict))
 
@@ -530,11 +558,17 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
             if "sme" in company_cell.lower():
                 continue
 
-            date_match = re.search(r"(\d+\s+[A-Za-z]{3})\s*-\s*(\d+\s+[A-Za-z]{3})", company_cell)
-            start_date = date_match.group(1) if date_match else "TBA"
-            last_filing_date = date_match.group(2) if date_match else "TBA"
+            date_match = re.search(
+                r"(\d+\s+[A-Za-z]{3,9}\s*[-–to]+\s*\d+\s+[A-Za-z]{3,9}|\d+\s*[-–to]+\s*\d+\s+[A-Za-z]{3,9})",
+                company_cell,
+                re.IGNORECASE
+            )
+            if date_match:
+                start_date, last_filing_date = _parse_dates(date_match.group(1))
+            else:
+                start_date, last_filing_date = ("TBA", "TBA")
 
-            clean_name = re.sub(r"\s*Mainboard.*$", "", company_cell, flags=re.IGNORECASE)
+            clean_name = re.sub(r"\s*(?:Mainboard|SME).*$", "", company_cell, flags=re.IGNORECASE)
             clean_name = re.sub(r"\s*IPO.*$", "", clean_name, flags=re.IGNORECASE).strip()
             clean_name = re.sub(r"\s*(?:Limited|Ltd\.?)\s*$", "", clean_name, flags=re.IGNORECASE).strip()
             if not clean_name:
@@ -544,13 +578,15 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
             raw_gmp = cells[2]
             raw_pct = cells[3]
 
-            p_num = re.sub(r"[^\d.]", "", raw_price)
-            g_num = re.sub(r"[^\d.]", "", raw_gmp)
-            pct_num = re.sub(r"[^\d.]", "", raw_pct)
-
-            price_val = float(p_num) if p_num else 0.0
-            gmp_rs = float(g_num) if g_num else 0.0
-            gmp_pct = float(pct_num) if pct_num else 0.0
+            price_val = _parse_price_band(raw_price)
+            gmp_rs = _parse_currency(raw_gmp)
+            pct_clean = re.sub(r"[^\d.\-]", "", raw_pct)
+            try:
+                gmp_pct = float(pct_clean) if pct_clean and pct_clean != "-" else 0.0
+            except ValueError:
+                gmp_pct = 0.0
+            if gmp_pct == 0.0 and price_val > 0 and gmp_rs != 0:
+                gmp_pct = round((gmp_rs / price_val) * 100, 2)
             date_range = f"{start_date} - {last_filing_date}" if start_date != "TBA" else "TBA"
 
             ipo_dict = {
@@ -565,7 +601,8 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
                 "last_filing_date": last_filing_date,
                 "closing_today": False,
                 "status": "Upcoming",
-                "est_listing": f"₹{price_val + gmp_rs:.0f} ({gmp_pct:.2f}%)" if price_val else ""
+                "est_listing": f"₹{price_val + gmp_rs:.0f} ({gmp_pct:.2f}%)" if price_val else "",
+                "source": "IPOGuru"
             }
             results.append(_recompute_ipo_status_and_closing(ipo_dict))
 
@@ -575,33 +612,137 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
         return []
 
 
+def _canonical_ipo_key(name: str) -> str:
+    """
+    Build a canonical lowercase alphanumeric key for cross-source IPO matching.
+    Unifies variations like 'TMC Transformers India' vs 'Tmc Transformers (India)'
+    and 'Mehta Hitech' vs 'Mehta Hitech Industries'.
+    """
+    cleaned = re.sub(r"\([^)]*\)", " ", name.lower())
+    cleaned = re.sub(r"\b(?:limited|ltd|india|industries|ipo|sme|mainboard|emerge)\b", " ", cleaned)
+    key = re.sub(r"[^a-z0-9]", "", cleaned)
+    if len(key) < 4:
+        key = re.sub(r"[^a-z0-9]", "", name.lower())
+    return key
+
+
+def _reconcile_ipo_lists(source_batches: List[tuple[str, List[Dict]]]) -> List[Dict]:
+    """
+    Reconcile Mainboard IPO records across multiple live unofficial-GMP sources.
+    - Combines coverage so upcoming/active IPOs missing from one site are captured from others.
+    - Preserves full price band ranges (e.g. '₹625 - ₹657') when available.
+    - Survives SEBI advisory blanking: if one site stops publishing GMP (0 / '--'),
+      retains live unofficial GMP from any active source that still reports it.
+    - Enriches records with live official subscription multiples (e.g. '2.35x').
+    """
+    merged: Dict[str, Dict] = {}
+    order: List[str] = []
+
+    for source_name, batch in source_batches:
+        for raw_item in batch or []:
+            item = dict(raw_item)
+            name = item.get("name", "").strip()
+            if not name:
+                continue
+            # Defense-in-depth Mainboard filter
+            if re.search(r"\b(?:sme|nse\s+emerge|bse\s+sme)\b", f"{name} {item.get('type', '')}", re.IGNORECASE):
+                continue
+
+            key = _canonical_ipo_key(name)
+            if not key:
+                continue
+
+            if key not in merged:
+                item.setdefault("gmp_sources", [source_name] if (item.get("gmp_rs", 0) != 0 or item.get("gmp_percent", 0) != 0) else [])
+                merged[key] = item
+                order.append(key)
+                continue
+
+            existing = merged[key]
+
+            # 1. Prefer full Price Band range ('₹625 - ₹657') over single upper price ('₹657')
+            ex_pb = existing.get("price_band", "TBA")
+            new_pb = item.get("price_band", "TBA")
+            ex_has_range = ("-" in ex_pb or " to " in ex_pb.lower()) and ex_pb != "TBA"
+            new_has_range = ("-" in new_pb or " to " in new_pb.lower()) and new_pb != "TBA"
+            if (new_has_range and not ex_has_range) or (ex_pb in ("", "TBA") and new_pb not in ("", "TBA")):
+                existing["price_band"] = new_pb
+            if not existing.get("price_upper") and item.get("price_upper"):
+                existing["price_upper"] = item["price_upper"]
+
+            # 2. Prefer verified multi-day date window over single date / TBA
+            ex_s, ex_e = existing.get("start_date", "TBA"), existing.get("last_filing_date", "TBA")
+            new_s, new_e = item.get("start_date", "TBA"), item.get("last_filing_date", "TBA")
+            ex_date_score = (2 if (ex_s != "TBA" and ex_e != "TBA" and ex_s != ex_e) else (1 if ex_e != "TBA" else 0))
+            new_date_score = (2 if (new_s != "TBA" and new_e != "TBA" and new_s != new_e) else (1 if new_e != "TBA" else 0))
+            if new_date_score > ex_date_score:
+                existing["start_date"] = new_s
+                existing["last_filing_date"] = new_e
+                existing["date_range"] = item.get("date_range", f"{new_s} - {new_e}")
+
+            # 3. Unofficial GMP: keep non-zero unofficial GMP if existing is 0 (SEBI blanking fallback)
+            ex_has_gmp = existing.get("gmp_percent", 0.0) != 0.0 or existing.get("gmp_rs", 0.0) != 0.0
+            new_has_gmp = item.get("gmp_percent", 0.0) != 0.0 or item.get("gmp_rs", 0.0) != 0.0
+            if new_has_gmp:
+                sources_list = existing.setdefault("gmp_sources", [])
+                if source_name not in sources_list:
+                    sources_list.append(source_name)
+                if not ex_has_gmp:
+                    existing["gmp_rs"] = item.get("gmp_rs", 0.0)
+                    existing["gmp_percent"] = item.get("gmp_percent", 0.0)
+                    if item.get("est_listing"):
+                        existing["est_listing"] = item["est_listing"]
+
+            # 4. Enrich with official subscription & issue size if missing
+            if not existing.get("subscription") and item.get("subscription"):
+                existing["subscription"] = item["subscription"]
+            if not existing.get("ipo_size") and item.get("ipo_size"):
+                existing["ipo_size"] = item["ipo_size"]
+
+    reconciled = []
+    for k in order:
+        rec = _recompute_ipo_status_and_closing(merged[k])
+        reconciled.append(rec)
+    return reconciled
+
+
 def get_all_mainboard_ipos() -> List[Dict]:
     """
-    Master function: Scrapes live Mainboard IPOs & GMP with a multi-tier resilient fallback:
-      1. Primary: IPOWatch (Community benchmark)
-      2. Secondary: IPOGuru (Fast, unblocked on datacenter IPs, official Developer API support)
-      3. Tertiary: InvestorGain (High-frequency live GMP table)
-      4. Fallback: Resilient local cache with dynamic calendar-date status recomputation
+    Master function: Fetches Mainboard IPOs & Unofficial GMP concurrently across
+    multiple live sources (InvestorGain, IPOGuru, IPOWatch), reconciles records
+    (protecting against missing upcoming IPOs, SME leakage, or single-site SEBI GMP blanking),
+    and falls back to resilient local cache with dynamic calendar-date recomputation.
     """
     import json
     from datetime import timezone
+    from concurrent.futures import ThreadPoolExecutor
 
     cache_file = Config.DATA_DIR / "cached_mainboard_ipos.json"
 
-    # 1. Primary Live Scraper: IPOWatch
-    ipos = fetch_mainboard_ipos_ipowatch()
+    # Fetch all 3 live sources concurrently (~1-2s total wall time)
+    source_results: Dict[str, List[Dict]] = {"IPOGuru": [], "InvestorGain": [], "IPOWatch": []}
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = {
+            "InvestorGain": executor.submit(fetch_mainboard_ipos_investorgain),
+            "IPOGuru": executor.submit(fetch_mainboard_ipos_ipoguru),
+            "IPOWatch": executor.submit(fetch_mainboard_ipos_ipowatch),
+        }
+        for name, fut in futures.items():
+            try:
+                source_results[name] = fut.result(timeout=getattr(Config, "SCRAPER_TIMEOUT", 30)) or []
+            except Exception as e:
+                logger.warning(f"Concurrent scrape error for {name}: {e}")
+                source_results[name] = []
 
-    # 2. Secondary Live Source: IPOGuru (Live table / Developer API)
-    if not ipos:
-        logger.info("IPOWatch returned empty or blocked. Trying secondary source: IPOGuru...")
-        ipos = fetch_mainboard_ipos_ipoguru()
+    # Ordered reconciliation: InvestorGain & IPOGuru lead on intraday unofficial GMP & upcoming depth;
+    # IPOWatch enriches full Price Band ranges ('₹625 - ₹657').
+    ipos = _reconcile_ipo_lists([
+        ("InvestorGain", source_results["InvestorGain"]),
+        ("IPOGuru", source_results["IPOGuru"]),
+        ("IPOWatch", source_results["IPOWatch"]),
+    ])
 
-    # 3. Tertiary Live Source: InvestorGain (if IPOWatch & IPOGuru both fail)
-    if not ipos:
-        logger.info("IPOGuru returned empty. Trying tertiary source: InvestorGain...")
-        ipos = fetch_mainboard_ipos_investorgain()
-
-    # 4. If any live scraper succeeded, persist to disk cache
+    # Persist reconciled live dataset to disk cache
     if ipos:
         try:
             Config.DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -615,7 +756,7 @@ def get_all_mainboard_ipos() -> List[Dict]:
             logger.warning(f"Failed to save mainboard IPO cache: {e}")
         return ipos
 
-    # 5. Resilient Fallback Cache: dynamically recomputes status for TODAY
+    # Resilient Fallback Cache: dynamically recomputes status for TODAY
     if cache_file.exists():
         try:
             with open(cache_file, "r", encoding="utf-8") as f:

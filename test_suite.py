@@ -45,12 +45,15 @@ from scraper import (
     _parse_dates,
     parse_date_str_to_date,
     _recompute_ipo_status_and_closing,
+    _canonical_ipo_key,
+    _reconcile_ipo_lists,
     fetch_mainboard_ipos_ipowatch,
     fetch_mainboard_ipos_investorgain,
     fetch_mainboard_ipos_ipoguru,
     get_all_mainboard_ipos,
 )
 from tracker import (
+    _format_gmp_pair,
     format_ipo_dates,
     format_morning_alert,
     format_reminder_alert,
@@ -153,6 +156,7 @@ def run_all_tests() -> TestResultTracker:
         tracker.record(g1, "Currency: Comma with Decimal ('₹1,250.75')", _parse_currency("₹1,250.75") == 1250.75)
         tracker.record(g1, "Currency: Zero ('0')", _parse_currency("0") == 0.0)
         tracker.record(g1, "Currency: Dash ('-')", _parse_currency("-") == 0.0)
+        tracker.record(g1, "Currency: Positive ('+₹8') & Negative ('-₹10')", _parse_currency("+₹8") == 8.0 and _parse_currency("-₹10") == -10.0)
 
         # Clean Company Name & Embedded Status
         n1, s1 = _clean_company_name_and_status("Bonfiglioli Transmissions  Open")
@@ -308,6 +312,15 @@ def run_all_tests() -> TestResultTracker:
         empty_rem_text, is_empty = format_reminder_alert([])
         tracker.record(g4, "Reminder Alert: Empty Returns Empty & False", empty_rem_text == "" and is_empty is False)
 
+        # Negative GMP formatting, Sub enrichment & no misleading fire icon on low-GMP closing
+        neg_rs, neg_pct = _format_gmp_pair(-5.0, -3.2)
+        tracker.record(g4, "Negative GMP Formatting ('-₹5', '-3.2%')", neg_rs == "-₹5" and neg_pct == "-3.2%")
+
+        low_closing_rem, _ = format_reminder_alert([
+            {"name": "Zero GMP Corp", "price_band": "₹114", "gmp_rs": 0.0, "gmp_percent": 0.0, "start_date": "1 Dec", "last_filing_date": "5 Dec", "status": "Open", "closing_today": True, "subscription": "2.35x"}
+        ])
+        tracker.record(g4, "Reminder Alert: No Fire Icon on 0% GMP & Shows Sub", "🔥" not in low_closing_rem and "2.35x" in low_closing_rem and "unofficial grey-market" in low_closing_rem)
+
         # Broker links
         broker_urls_valid = all(url.startswith("https://") for url in BROKER_APP_LINKS.values())
         tracker.record(g4, "Broker Referral Links Valid HTTPS URLs", broker_urls_valid)
@@ -438,7 +451,7 @@ def run_all_tests() -> TestResultTracker:
         g8 = "8. Scraper Failovers, Resilient Cache & Gating"
         t_start = time.time()
 
-        # 1. IPOWatch HTML parsing
+        # 1. IPOWatch HTML parsing (legacy 7-col) & 9-col Drift Regression ('LAST UPDATED' + 'TYPE' SME filter)
         mock_ipowatch_html = """
         <table>
           <tr><th>IPO Name</th><th>GMP</th><th>Trend</th><th>Price</th><th>Est Listing</th><th>IPO Date</th><th>Status</th></tr>
@@ -452,32 +465,77 @@ def run_all_tests() -> TestResultTracker:
             ipowatch_res = fetch_mainboard_ipos_ipowatch()
             tracker.record(g8, "IPOWatch HTML Parsing & GMP Extraction", len(ipowatch_res) == 1 and ipowatch_res[0]["name"] == "Acme Technologies" and ipowatch_res[0]["gmp_percent"] == 24.0)
 
-        # 2. InvestorGain Parsing & SME Exclusion
+        mock_ipowatch_9col = """
+        <table>
+          <tr><th>IPO NAME</th><th>IPO GMP</th><th>TREND</th><th>PRICE BAND</th><th>% CHANGE</th><th>DATE</th><th>TYPE</th><th>STATUS</th><th>LAST UPDATED</th></tr>
+          <tr><td>A J Packaging</td><td>+₹8</td><td>↑</td><td>₹175 - ₹180</td><td>+4.44%</td><td>1 Dec - 3 Dec</td><td>NSE Emerge</td><td>Closed</td><td>5 Dec 2026</td></tr>
+          <tr><td>Vishwas Refoils & Consumer</td><td>+₹3</td><td>↑</td><td>₹85 - ₹90</td><td>+3.33%</td><td>3 Dec - 7 Dec</td><td>BSE SME</td><td>Open</td><td>5 Dec 2026</td></tr>
+          <tr><td>Encube Ethicals</td><td>+₹225</td><td>↑</td><td>₹625 - ₹657</td><td>+34.25%</td><td>3 Dec - 7 Dec</td><td>Mainboard</td><td>Open</td><td>5 Dec 2026</td></tr>
+        </table>
+        """
+        mock_resp_iw9 = MagicMock()
+        mock_resp_iw9.status_code = 200
+        mock_resp_iw9.text = mock_ipowatch_9col
+        with patch("requests.get", return_value=mock_resp_iw9):
+            iw9_res = fetch_mainboard_ipos_ipowatch()
+            iw9_ok = (
+                len(iw9_res) == 1
+                and iw9_res[0]["name"] == "Encube Ethicals"
+                and iw9_res[0]["start_date"] == "3 Dec"
+                and iw9_res[0]["last_filing_date"] == "7 Dec"
+                and iw9_res[0]["gmp_percent"] == 34.25
+            )
+            tracker.record(g8, "IPOWatch 9-Col Drift ('LAST UPDATED' Preserves Dates & Excludes SME)", iw9_ok)
+
+        # 2. InvestorGain Parsing: SME/SMEU/SMEO Exclusion, Repeat Header Skip, Sub & Negative GMP
         mock_ig_html = """
         <table>
           <tr><th>H1</th></tr>
           <tr><th>H2</th></tr>
           <tr>
-            <td>Tonbo Imaging India Ltd</td>
+            <td>Tonbo Imaging India IPOO</td>
             <td>₹520 (74.29%)</td>
-            <td>₹665 - ₹700</td>
+            <td>★4</td>
+            <td>2.35x</td>
             <td>₹700</td>
-            <td>₹700</td>
-            <td>₹1,220</td>
-            <td>74.29%</td>
+            <td>₹852.18 Cr</td>
+            <td>21</td>
+            <td>15-Oct</td>
+            <td>19-Oct</td>
+          </tr>
+          <tr><th>Name</th><th>GMP</th><th>Rating</th><th>Sub</th><th>Price</th><th>Size</th><th>Lot</th><th>Open</th><th>Close</th></tr>
+          <tr>
+            <td>Discount Mainboard IPOO</td>
+            <td>-₹10 (-5.00%)</td>
+            <td>★1</td>
+            <td>0.12x</td>
+            <td>₹200</td>
+            <td>₹500.00 Cr</td>
+            <td>75</td>
             <td>15-Oct</td>
             <td>19-Oct</td>
           </tr>
           <tr>
             <td>Shellz India Ltd SME IPO</td>
             <td>₹30 (16.76%)</td>
-            <td>₹170 - ₹179</td>
+            <td>★3</td>
+            <td>1.5x</td>
             <td>₹179</td>
-            <td>₹179</td>
-            <td>₹209</td>
-            <td>16.76%</td>
+            <td>₹59.97 Cr</td>
+            <td>800</td>
             <td>15-Oct</td>
             <td>19-Oct</td>
+          </tr>
+          <tr>
+            <td>Vishwas Refoils & Consumer BSE SMEO</td>
+            <td>₹3 (3.33%)</td>
+            <td>★1</td>
+            <td>3.6x</td>
+            <td>₹90</td>
+            <td>₹25.78 Cr</td>
+            <td>1600</td>
+            <td>3-Dec</td>
+            <td>7-Dec</td>
           </tr>
         </table>
         """
@@ -486,8 +544,16 @@ def run_all_tests() -> TestResultTracker:
         mock_resp_ig.text = mock_ig_html
         with patch("requests.get", return_value=mock_resp_ig):
             ig_results = fetch_mainboard_ipos_investorgain()
-            ig_pass = len(ig_results) == 1 and ig_results[0]["name"] == "Tonbo Imaging India" and ig_results[0]["gmp_percent"] == 74.29
-            tracker.record(g8, "InvestorGain Mainboard Parsing & SME Exclusion", ig_pass)
+            ig_pass = (
+                len(ig_results) == 2
+                and ig_results[0]["name"] == "Tonbo Imaging India"
+                and ig_results[0]["gmp_percent"] == 74.29
+                and ig_results[0]["subscription"] == "2.35x"
+                and ig_results[1]["name"] == "Discount Mainboard"
+                and ig_results[1]["gmp_rs"] == -10.0
+                and ig_results[1]["gmp_percent"] == -5.0
+            )
+            tracker.record(g8, "InvestorGain SMEU/SMEO Exclusion, Repeat Header Skip, Sub & Neg GMP", ig_pass)
 
         # 3. IPOGuru HTML Scraping & SME Exclusion
         mock_guru_html = """
@@ -521,13 +587,14 @@ def run_all_tests() -> TestResultTracker:
             api_pass = len(api_results) == 1 and api_results[0]["name"] == "API Test IPO" and api_results[0]["gmp_percent"] == 25.0
             tracker.record(g8, "IPOGuru Developer API Parsing & Validation", api_pass)
 
-        # 5. Multi-tier Failovers
+        # 5. Multi-source Failovers & Cross-Source Reconciliation (SEBI Blanking Resilience)
         mock_guru_failover = [{"name": "Guru Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 18.0, "price_band": "₹300"}]
         with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_investorgain", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=mock_guru_failover), \
              patch("builtins.open", create=True):
             res_tier2 = get_all_mainboard_ipos()
-            tracker.record(g8, "Tier-2 Failover to IPOGuru", len(res_tier2) == 1 and res_tier2[0]["name"] == "Guru Failover")
+            tracker.record(g8, "Multi-Source Failover: Survives with IPOGuru Only", len(res_tier2) == 1 and res_tier2[0]["name"] == "Guru Failover")
 
         mock_secondary_data = [{"name": "InvestorGain Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 20.0, "price_band": "₹500"}]
         with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
@@ -535,7 +602,32 @@ def run_all_tests() -> TestResultTracker:
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=mock_secondary_data), \
              patch("builtins.open", create=True):
             res_tier3 = get_all_mainboard_ipos()
-            tracker.record(g8, "Tier-3 Failover to InvestorGain", len(res_tier3) == 1 and res_tier3[0]["name"] == "InvestorGain Failover")
+            tracker.record(g8, "Multi-Source Failover: Survives with InvestorGain Only", len(res_tier3) == 1 and res_tier3[0]["name"] == "InvestorGain Failover")
+
+        # Cross-source merge: Canonical matching + SEBI GMP blanking fallback + Price range enrichment
+        canon_ok = (
+            _canonical_ipo_key("TMC Transformers India") == _canonical_ipo_key("Tmc Transformers (India)")
+            and _canonical_ipo_key("Mehta Hitech") == _canonical_ipo_key("Mehta Hitech Industries")
+        )
+        tracker.record(g8, "Canonical IPO Name Matching Across Sources", canon_ok)
+
+        reconciled = _reconcile_ipo_lists([
+            ("InvestorGain", [
+                {"name": "Encube Ethicals", "price_band": "₹657", "gmp_rs": 0.0, "gmp_percent": 0.0, "start_date": "3 Dec", "last_filing_date": "7 Dec", "subscription": "2.35x"},
+                {"name": "Gujarat Victory Forging", "price_band": "₹152", "gmp_rs": 17.0, "gmp_percent": 11.18, "start_date": "7 Dec", "last_filing_date": "9 Dec"}
+            ]),
+            ("IPOWatch", [
+                {"name": "Encube Ethicals", "price_band": "₹625 - ₹657", "gmp_rs": 225.0, "gmp_percent": 34.25, "start_date": "3 Dec", "last_filing_date": "7 Dec"}
+            ]),
+        ])
+        reconcile_ok = (
+            len(reconciled) == 2
+            and reconciled[0]["price_band"] == "₹625 - ₹657"
+            and reconciled[0]["gmp_percent"] == 34.25
+            and reconciled[0]["subscription"] == "2.35x"
+            and reconciled[1]["name"] == "Gujarat Victory Forging"
+        )
+        tracker.record(g8, "Cross-Source Reconciliation & SEBI Blanked-GMP Recovery", reconcile_ok)
 
         # 6. Resilient Cache Retention (>6h old cache not discarded) & Dynamic Date Recomputation
         old_iso = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat()
