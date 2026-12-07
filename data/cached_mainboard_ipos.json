@@ -1,16 +1,16 @@
 {
-  "_cached_at": "2026-12-07T02:30:49.941227+00:00",
+  "_cached_at": "2026-12-07T07:00:52.626320+00:00",
   "data": [
     {
-      "name": "Social Worth Technologies",
+      "name": "Atomberg Technologies",
       "type": "Mainboard",
       "price_band": "TBA",
       "price_upper": 0.0,
       "gmp_rs": 0.0,
       "gmp_percent": 0.0,
-      "date_range": "10 Dec - 14 Dec",
-      "start_date": "10 Dec",
-      "last_filing_date": "14 Dec",
+      "date_range": "11 Dec - 15 Dec",
+      "start_date": "11 Dec",
+      "last_filing_date": "15 Dec",
       "closing_today": false,
       "status": "Upcoming",
       "est_listing": "",
@@ -20,10 +20,30 @@
       "gmp_sources": []
     },
     {
-      "name": "Lalbaba Engineering",
+      "name": "OYO",
       "type": "Mainboard",
-      "price_band": "TBA",
-      "price_upper": 0.0,
+      "price_band": "₹13",
+      "price_upper": 13.0,
+      "gmp_rs": 1.0,
+      "gmp_percent": 7.69,
+      "date_range": "11 Dec - 15 Dec",
+      "start_date": "11 Dec",
+      "last_filing_date": "15 Dec",
+      "closing_today": false,
+      "status": "Upcoming",
+      "est_listing": "₹14 (7.69%)",
+      "subscription": "",
+      "ipo_size": "₹3350.00 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain"
+      ]
+    },
+    {
+      "name": "Social Worth Technologies",
+      "type": "Mainboard",
+      "price_band": "₹179",
+      "price_upper": 179.0,
       "gmp_rs": 0.0,
       "gmp_percent": 0.0,
       "date_range": "10 Dec - 14 Dec",
@@ -31,11 +51,32 @@
       "last_filing_date": "14 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "",
+      "est_listing": "₹179 (0.00%)",
+      "subscription": "",
+      "ipo_size": "₹1418.81 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": []
+    },
+    {
+      "name": "Lalbaba Engineering",
+      "type": "Mainboard",
+      "price_band": "₹422",
+      "price_upper": 422.0,
+      "gmp_rs": 23.0,
+      "gmp_percent": 5.45,
+      "date_range": "10 Dec - 14 Dec",
+      "start_date": "10 Dec",
+      "last_filing_date": "14 Dec",
+      "closing_today": false,
+      "status": "Upcoming",
+      "est_listing": "₹445 (5.45%)",
       "subscription": "",
       "ipo_size": "₹967.00 Cr",
       "source": "InvestorGain",
-      "gmp_sources": []
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru"
+      ]
     },
     {
       "name": "InCred Holdings",
@@ -80,6 +121,27 @@
       ]
     },
     {
+      "name": "Mehta Hitech",
+      "type": "Mainboard",
+      "price_band": "₹240",
+      "price_upper": 240.0,
+      "gmp_rs": 28.5,
+      "gmp_percent": 11.88,
+      "date_range": "8 Dec - 10 Dec",
+      "start_date": "8 Dec",
+      "last_filing_date": "10 Dec",
+      "closing_today": false,
+      "status": "Upcoming",
+      "est_listing": "₹268 (11.88%)",
+      "subscription": "",
+      "ipo_size": "₹153.50 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru"
+      ]
+    },
+    {
       "name": "Milestone Gears",
       "type": "Mainboard",
       "price_band": "₹222",
@@ -101,66 +163,23 @@
       ]
     },
     {
-      "name": "Mehta Hitech",
-      "type": "Mainboard",
-      "price_band": "₹240",
-      "price_upper": 240.0,
-      "gmp_rs": 29.0,
-      "gmp_percent": 12.08,
-      "date_range": "8 Dec - 10 Dec",
-      "start_date": "8 Dec",
-      "last_filing_date": "10 Dec",
-      "closing_today": false,
-      "status": "Upcoming",
-      "est_listing": "₹269 (12.08%)",
-      "subscription": "",
-      "ipo_size": "₹153.50 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru"
-      ]
-    },
-    {
       "name": "Gujarat Victory Forging",
       "type": "Mainboard",
       "price_band": "₹152",
       "price_upper": 152.0,
-      "gmp_rs": 17.0,
-      "gmp_percent": 11.18,
+      "gmp_rs": 15.0,
+      "gmp_percent": 9.87,
       "date_range": "7 Dec - 9 Dec",
       "start_date": "7 Dec",
       "last_filing_date": "9 Dec",
       "closing_today": false,
       "status": "Open",
-      "est_listing": "₹169 (11.18%)",
-      "subscription": "",
+      "est_listing": "₹167 (9.87%)",
+      "subscription": "0.27x",
       "ipo_size": "₹281.20 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain"
-      ]
-    },
-    {
-      "name": "Travelstack Tech",
-      "type": "Mainboard",
-      "price_band": "₹166 - ₹175",
-      "price_upper": 175.0,
-      "gmp_rs": 2.5,
-      "gmp_percent": 1.43,
-      "date_range": "4 Dec - 8 Dec",
-      "start_date": "4 Dec",
-      "last_filing_date": "8 Dec",
-      "closing_today": false,
-      "status": "Open",
-      "est_listing": "₹178 (1.43%)",
-      "subscription": "0.15x",
-      "ipo_size": "₹662.65 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru",
-        "IPOWatch"
       ]
     },
     {
@@ -176,8 +195,30 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "₹487 (2.96%)",
-      "subscription": "0.08x",
+      "subscription": "0.16x",
       "ipo_size": "₹1112.60 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru",
+        "IPOWatch"
+      ]
+    },
+    {
+      "name": "Travelstack Tech",
+      "type": "Mainboard",
+      "price_band": "₹166 - ₹175",
+      "price_upper": 175.0,
+      "gmp_rs": 2.5,
+      "gmp_percent": 1.43,
+      "date_range": "4 Dec - 8 Dec",
+      "start_date": "4 Dec",
+      "last_filing_date": "8 Dec",
+      "closing_today": false,
+      "status": "Open",
+      "est_listing": "₹178 (1.43%)",
+      "subscription": "0.17x",
+      "ipo_size": "₹662.65 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
@@ -190,15 +231,15 @@
       "type": "Mainboard",
       "price_band": "₹611 - ₹642",
       "price_upper": 642.0,
-      "gmp_rs": 32.0,
-      "gmp_percent": 4.98,
+      "gmp_rs": 29.0,
+      "gmp_percent": 4.52,
       "date_range": "4 Dec - 8 Dec",
       "start_date": "4 Dec",
       "last_filing_date": "8 Dec",
       "closing_today": false,
       "status": "Open",
-      "est_listing": "₹674 (4.98%)",
-      "subscription": "0.15x",
+      "est_listing": "₹671 (4.52%)",
+      "subscription": "0.36x",
       "ipo_size": "₹549.79 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
@@ -212,42 +253,21 @@
       "type": "Mainboard",
       "price_band": "₹625 - ₹657",
       "price_upper": 657.0,
-      "gmp_rs": 220.0,
-      "gmp_percent": 33.49,
+      "gmp_rs": 210.0,
+      "gmp_percent": 31.96,
       "date_range": "3 Dec - 7 Dec",
       "start_date": "3 Dec",
       "last_filing_date": "7 Dec",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "₹877 (33.49%)",
-      "subscription": "2.35x",
+      "est_listing": "₹867 (31.96%)",
+      "subscription": "9.83x",
       "ipo_size": "₹2830.79 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
         "IPOGuru",
         "IPOWatch"
-      ]
-    },
-    {
-      "name": "Swara Baby Products",
-      "type": "Mainboard",
-      "price_band": "₹105 - ₹111",
-      "price_upper": 111.0,
-      "gmp_rs": 1.0,
-      "gmp_percent": 0.9,
-      "date_range": "2 Dec - 4 Dec",
-      "start_date": "2 Dec",
-      "last_filing_date": "4 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹112 (0.90%)",
-      "subscription": "0.7x",
-      "ipo_size": "₹799.88 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru"
       ]
     },
     {
@@ -273,18 +293,40 @@
       ]
     },
     {
+      "name": "Swara Baby Products",
+      "type": "Mainboard",
+      "price_band": "₹105 - ₹111",
+      "price_upper": 111.0,
+      "gmp_rs": 1.0,
+      "gmp_percent": 0.9,
+      "date_range": "2 Dec - 4 Dec",
+      "start_date": "2 Dec",
+      "last_filing_date": "4 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹112 (0.90%)",
+      "subscription": "0.7x",
+      "ipo_size": "₹631.69 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru",
+        "IPOWatch"
+      ]
+    },
+    {
       "name": "Matangi Rubber",
       "type": "Mainboard",
       "price_band": "₹163 - ₹172",
       "price_upper": 172.0,
-      "gmp_rs": 12.0,
-      "gmp_percent": 6.98,
+      "gmp_rs": 14.0,
+      "gmp_percent": 8.14,
       "date_range": "1 Dec - 3 Dec",
       "start_date": "1 Dec",
       "last_filing_date": "3 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹184 (6.98%)",
+      "est_listing": "₹186 (8.14%)",
       "subscription": "218.26x",
       "ipo_size": "₹125.16 Cr",
       "source": "InvestorGain",
@@ -295,38 +337,36 @@
       ]
     },
     {
-      "name": "Foodlink F&B Holdings",
-      "type": "Mainboard",
-      "price_band": "₹191",
-      "price_upper": 191.0,
-      "gmp_rs": 1.5,
-      "gmp_percent": 0.79,
-      "date_range": "26 Nov - 30 Nov",
-      "start_date": "26 Nov",
-      "last_filing_date": "30 Nov",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹192 (0.79%)",
-      "subscription": "3.1x",
-      "ipo_size": "₹360.76 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain"
-      ]
-    },
-    {
       "name": "Gujarat Victory Forgings",
       "type": "Mainboard",
       "price_band": "₹152",
       "price_upper": 152.0,
-      "gmp_rs": 17.0,
-      "gmp_percent": 11.18,
+      "gmp_rs": 15.0,
+      "gmp_percent": 9.87,
       "date_range": "7 Dec - 9 Dec",
       "start_date": "7 Dec",
       "last_filing_date": "9 Dec",
       "closing_today": false,
       "status": "Open",
-      "est_listing": "₹169 (11.18%)",
+      "est_listing": "₹167 (9.87%)",
+      "source": "IPOGuru",
+      "gmp_sources": [
+        "IPOGuru"
+      ]
+    },
+    {
+      "name": "Oravel Stays",
+      "type": "Mainboard",
+      "price_band": "₹13",
+      "price_upper": 13.0,
+      "gmp_rs": 1.25,
+      "gmp_percent": 0.0,
+      "date_range": "11 Dec - 15 Dec",
+      "start_date": "11 Dec",
+      "last_filing_date": "15 Dec",
+      "closing_today": false,
+      "status": "Upcoming",
+      "est_listing": "",
       "source": "IPOGuru",
       "gmp_sources": [
         "IPOGuru"
