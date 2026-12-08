@@ -3,13 +3,13 @@
     "name": "The uncoolest coolest guy",
     "role": "admin",
     "pans": [
-      "enc:gAAAAABq6DUiR6wVXS3yuntImGrrK2k5L0OIjxHNtDQhqnF2yO9SQSD6E_4A8WmVe0JqLpc9rfA0zttYhK5ZaTzUw0gXJjHvlQ==",
-      "enc:gAAAAABq6DUiJ3fC8IjgjyWwC_kNcluGIwr4HDQCKbkqnIxnQ1Tzcjh7Bd3HWWrS81Q3uDOyVh5d79W-loCVPan0816HQ47Qgw==",
-      "enc:gAAAAABq6DUichALe6oyD41n60Cad_qbYvHuzJ2nnnIf3q0D2ZB67SkG4OQV-7rB_0Lq1csHTwe_fm0tGNp1-7MoYRZ1x7s7lQ==",
-      "enc:gAAAAABq6DUiNaaqFj9nZRVioIj2HiflYfdeitnlK3rhgZMFGMABgFaKCj1xp_e7Q3M6HOg5xjGCKAkGETC6HcDpEo6UioJuJg==",
-      "enc:gAAAAABq6DUiqL4AvxtztomToQCEHm7a-2vDhofKXOqXk5Qk7WNz0KjO0hMImUxtC0yKPtAzFz65agDDrDUf_QONKs7TmdrOrw==",
-      "enc:gAAAAABq6DUiOwSyYGxBiBvPQodMCnL8-YN-Wrbp0bchAhCNsv4nJNSPh3OOkHqa7rMw84DscLWuMRpny6Ew3AJehOGj7O75fA==",
-      "enc:gAAAAABq6DUix0YP6i_qGppk_dANYfaIobFyFRpWvaYVC-Pn0uzvKzOedw73JDsHADzuZdvhcwBy_0AMzIp8ATowuiq1owr44Q=="
+      "enc:gAAAAABrF2vbxjBeJP1f1ZN7U7u-7kRyQYlGDgHQbDj01PYeEsNNpywu5-B10nxkMGyeDaEbymTpKa3CL8e5NdL629eh6m8uhw==",
+      "enc:gAAAAABrF2vbfggGEhw9e1Uppvg9Q3dE-76FzCPT66c102LezPxYKPVJSY5kR8UhL4ysB6fKvCVBS4EO2A17Wc03KNYA8i7tig==",
+      "enc:gAAAAABrF2vblWn85tDHGoDf-6-R8Q5QdarZ0pkKrc4LxTomrySqr3fWdY9D_hi937JSig2Z4uv9VpLPrvexEFuspHVkz6oABA==",
+      "enc:gAAAAABrF2vb65zdV_Lbs_5oQFFTd2x6sDq0_5l0bfp10Leb22H8i703AtWLaCQy4Qj5jZXvDNXrt8N_x61VSIK-HefyQjAczQ==",
+      "enc:gAAAAABrF2vbiuT57IMDNAFTtTrJ9XMjY0sgG-i5doy_wg2QcWfLNJHjlXaC9d08-pDICVPRIDvr20kG9Jet4YEl_G3adtbFfA==",
+      "enc:gAAAAABrF2vbPLjzZU8tukr_Q-t6yQEbUdWYMshF1XYfARO3qy0bpbfOUSgBA6HS8IvXS6S6wnUUK4JNft1HfT2hq25gpma75Q==",
+      "enc:gAAAAABrF2vb2s5k9bAZecBWUu2lqt1QZ2r963m4pA1Vmvayn7dJLNXdfIhXi9W-PPBDHvdcZncrrjuWqDqCD42vpC7-5LK_Hg=="
     ],
     "joined_at": "2026-09-08T10:00:00+05:30"
   },
@@ -17,7 +17,7 @@
     "name": "Dr. Chirag Paunwala (@cpaunwala)",
     "role": "member",
     "pans": [
-      "enc:gAAAAABq6DUiaOxx6aVFFaYDN3-joPEb2xt0XuGcIroJcAJ6q2rksj-863FQU0hsVXe9e9_i4bakGYDXXGi3NKHqlna4sOoN9g=="
+      "enc:gAAAAABrF2vbdZg0j8GZHZanmh6zpV5Uz6IZ962TuEutFolaKACJszgD2e16iof5WZXhozJY9U8wE5J869b1qPVm2GnDInj3bw=="
     ],
     "joined_at": "2026-09-08T10:00:00+05:30"
   },
@@ -69,5 +69,12 @@
     "role": "member",
     "pans": [],
     "joined_at": "2026-11-02T12:30:48.550497+05:30"
+  },
+  "5485500994": {
+    "name": "Yu klok",
+    "role": "member",
+    "pans": [],
+    "joined_at": "2026-12-08T08:00:43.237532+05:30",
+    "status": "blocked"
   }
 }
