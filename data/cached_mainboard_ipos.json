@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-10T02:30:56.749712+00:00",
+  "_cached_at": "2026-12-10T07:00:53.363933+00:00",
   "data": [
     {
       "name": "Svatantra Microfin",
@@ -20,18 +20,38 @@
       "gmp_sources": []
     },
     {
-      "name": "Atomberg Technologies",
+      "name": "OYO",
       "type": "Mainboard",
-      "price_band": "₹127",
-      "price_upper": 127.0,
-      "gmp_rs": 29.0,
-      "gmp_percent": 22.83,
+      "price_band": "₹13",
+      "price_upper": 13.0,
+      "gmp_rs": 0.7,
+      "gmp_percent": 5.38,
       "date_range": "11 Dec - 15 Dec",
       "start_date": "11 Dec",
       "last_filing_date": "15 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "₹156 (22.83%)",
+      "est_listing": "₹14 (5.38%)",
+      "subscription": "",
+      "ipo_size": "₹3350.00 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain"
+      ]
+    },
+    {
+      "name": "Atomberg Technologies",
+      "type": "Mainboard",
+      "price_band": "₹127",
+      "price_upper": 127.0,
+      "gmp_rs": 30.5,
+      "gmp_percent": 24.02,
+      "date_range": "11 Dec - 15 Dec",
+      "start_date": "11 Dec",
+      "last_filing_date": "15 Dec",
+      "closing_today": false,
+      "status": "Upcoming",
+      "est_listing": "₹158 (24.02%)",
       "subscription": "",
       "ipo_size": "₹1329.57 Cr",
       "source": "InvestorGain",
@@ -41,39 +61,19 @@
       ]
     },
     {
-      "name": "OYO",
-      "type": "Mainboard",
-      "price_band": "₹13",
-      "price_upper": 13.0,
-      "gmp_rs": 0.6,
-      "gmp_percent": 4.62,
-      "date_range": "11 Dec - 15 Dec",
-      "start_date": "11 Dec",
-      "last_filing_date": "15 Dec",
-      "closing_today": false,
-      "status": "Upcoming",
-      "est_listing": "₹14 (4.62%)",
-      "subscription": "",
-      "ipo_size": "₹3350.00 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain"
-      ]
-    },
-    {
       "name": "Social Worth Technologies",
       "type": "Mainboard",
       "price_band": "₹179",
       "price_upper": 179.0,
-      "gmp_rs": 7.0,
-      "gmp_percent": 3.91,
+      "gmp_rs": 3.0,
+      "gmp_percent": 1.68,
       "date_range": "10 Dec - 14 Dec",
       "start_date": "10 Dec",
       "last_filing_date": "14 Dec",
       "closing_today": false,
       "status": "Open",
-      "est_listing": "₹186 (3.91%)",
-      "subscription": "",
+      "est_listing": "₹182 (1.68%)",
+      "subscription": "0.01x",
       "ipo_size": "₹1418.81 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
@@ -86,37 +86,16 @@
       "type": "Mainboard",
       "price_band": "₹422",
       "price_upper": 422.0,
-      "gmp_rs": 65.0,
-      "gmp_percent": 15.4,
+      "gmp_rs": 74.0,
+      "gmp_percent": 17.54,
       "date_range": "10 Dec - 14 Dec",
       "start_date": "10 Dec",
       "last_filing_date": "14 Dec",
       "closing_today": false,
       "status": "Open",
-      "est_listing": "₹487 (15.40%)",
-      "subscription": "",
+      "est_listing": "₹496 (17.54%)",
+      "subscription": "0.11x",
       "ipo_size": "₹967.00 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru"
-      ]
-    },
-    {
-      "name": "InCred Holdings",
-      "type": "Mainboard",
-      "price_band": "₹130",
-      "price_upper": 130.0,
-      "gmp_rs": 2.0,
-      "gmp_percent": 1.54,
-      "date_range": "9 Dec - 11 Dec",
-      "start_date": "9 Dec",
-      "last_filing_date": "11 Dec",
-      "closing_today": false,
-      "status": "Open",
-      "est_listing": "₹132 (1.54%)",
-      "subscription": "0.36x",
-      "ipo_size": "₹1494.05 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
@@ -136,12 +115,55 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "₹354 (0.85%)",
-      "subscription": "0.05x",
+      "subscription": "0.06x",
       "ipo_size": "₹1183.57 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
         "IPOGuru"
+      ]
+    },
+    {
+      "name": "InCred Holdings",
+      "type": "Mainboard",
+      "price_band": "₹130",
+      "price_upper": 130.0,
+      "gmp_rs": 2.0,
+      "gmp_percent": 1.54,
+      "date_range": "9 Dec - 11 Dec",
+      "start_date": "9 Dec",
+      "last_filing_date": "11 Dec",
+      "closing_today": false,
+      "status": "Open",
+      "est_listing": "₹132 (1.54%)",
+      "subscription": "0.67x",
+      "ipo_size": "₹1494.05 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru"
+      ]
+    },
+    {
+      "name": "Milestone Gears",
+      "type": "Mainboard",
+      "price_band": "₹211 - ₹222",
+      "price_upper": 222.0,
+      "gmp_rs": 1.0,
+      "gmp_percent": 0.45,
+      "date_range": "8 Dec - 10 Dec",
+      "start_date": "8 Dec",
+      "last_filing_date": "10 Dec",
+      "closing_today": true,
+      "status": "Open",
+      "est_listing": "₹223 (0.45%)",
+      "subscription": "0.3x",
+      "ipo_size": "₹975.00 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru",
+        "IPOWatch"
       ]
     },
     {
@@ -157,30 +179,8 @@
       "closing_today": true,
       "status": "Open",
       "est_listing": "₹264 (10.00%)",
-      "subscription": "5.81x",
+      "subscription": "14.93x",
       "ipo_size": "₹153.24 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru",
-        "IPOWatch"
-      ]
-    },
-    {
-      "name": "Milestone Gears",
-      "type": "Mainboard",
-      "price_band": "₹211 - ₹222",
-      "price_upper": 222.0,
-      "gmp_rs": 5.0,
-      "gmp_percent": 2.25,
-      "date_range": "8 Dec - 10 Dec",
-      "start_date": "8 Dec",
-      "last_filing_date": "10 Dec",
-      "closing_today": true,
-      "status": "Open",
-      "est_listing": "₹227 (2.25%)",
-      "subscription": "0.21x",
-      "ipo_size": "₹975.00 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
@@ -209,6 +209,50 @@
       ]
     },
     {
+      "name": "Tmc Transformers (India)",
+      "type": "Mainboard",
+      "price_band": "₹611 - ₹642",
+      "price_upper": 642.0,
+      "gmp_rs": 4.0,
+      "gmp_percent": 0.62,
+      "date_range": "4 Dec - 8 Dec",
+      "start_date": "4 Dec",
+      "last_filing_date": "8 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹646 (0.62%)",
+      "subscription": "3.5x",
+      "ipo_size": "₹550.00 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru",
+        "IPOWatch"
+      ]
+    },
+    {
+      "name": "Integris Medtech",
+      "type": "Mainboard",
+      "price_band": "₹450 - ₹473",
+      "price_upper": 473.0,
+      "gmp_rs": 7.0,
+      "gmp_percent": 1.48,
+      "date_range": "4 Dec - 8 Dec",
+      "start_date": "4 Dec",
+      "last_filing_date": "8 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹480 (1.48%)",
+      "subscription": "1.97x",
+      "ipo_size": "₹1112.60 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru",
+        "IPOWatch"
+      ]
+    },
+    {
       "name": "Travelstack Tech",
       "type": "Mainboard",
       "price_band": "₹166 - ₹175",
@@ -227,50 +271,6 @@
       "gmp_sources": []
     },
     {
-      "name": "Integris Medtech",
-      "type": "Mainboard",
-      "price_band": "₹450 - ₹473",
-      "price_upper": 473.0,
-      "gmp_rs": 3.75,
-      "gmp_percent": 0.79,
-      "date_range": "4 Dec - 8 Dec",
-      "start_date": "4 Dec",
-      "last_filing_date": "8 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹477 (0.79%)",
-      "subscription": "1.97x",
-      "ipo_size": "₹1112.60 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru",
-        "IPOWatch"
-      ]
-    },
-    {
-      "name": "Tmc Transformers (India)",
-      "type": "Mainboard",
-      "price_band": "₹611 - ₹642",
-      "price_upper": 642.0,
-      "gmp_rs": 5.0,
-      "gmp_percent": 0.78,
-      "date_range": "4 Dec - 8 Dec",
-      "start_date": "4 Dec",
-      "last_filing_date": "8 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹647 (0.78%)",
-      "subscription": "3.5x",
-      "ipo_size": "₹549.79 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru",
-        "IPOWatch"
-      ]
-    },
-    {
       "name": "Encube Ethicals",
       "type": "Mainboard",
       "price_band": "₹657",
@@ -287,8 +287,7 @@
       "ipo_size": "₹2830.79 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru"
+        "InvestorGain"
       ]
     },
     {
@@ -406,26 +405,6 @@
       "est_listing": "₹289 (6.25%)",
       "subscription": "17.68x",
       "ipo_size": "₹455.72 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain"
-      ]
-    },
-    {
-      "name": "Bombay Coated and Special Steels",
-      "type": "Mainboard",
-      "price_band": "₹82",
-      "price_upper": 82.0,
-      "gmp_rs": 8.0,
-      "gmp_percent": 9.76,
-      "date_range": "29 Oct - 2 Nov",
-      "start_date": "29 Oct",
-      "last_filing_date": "2 Nov",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹90 (9.76%)",
-      "subscription": "63.89x",
-      "ipo_size": "₹183.06 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain"
