@@ -742,5 +742,17 @@
     "registrar": "Link Intime",
     "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
     "notified_at": "2026-12-10T02:30:56.210940"
+  },
+  "gujaratvictoryforgings": {
+    "name": "GUJARAT VICTORY FORGINGS LIMITED",
+    "registrar": "KFin Technologies",
+    "portal_url": "https://ipostatus.kfintech.com",
+    "notified_at": "2026-12-10T17:00:08.133885"
+  },
+  "integridtech": {
+    "name": "INTEGRIS MEDTECH LIMITED",
+    "registrar": "KFin Technologies",
+    "portal_url": "https://ipostatus.kfintech.com",
+    "notified_at": "2026-12-10T17:00:21.091927"
   }
 }
