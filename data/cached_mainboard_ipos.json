@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-12T16:30:47.433388+00:00",
+  "_cached_at": "2026-12-12T17:02:25.251836+00:00",
   "data": [
     {
       "name": "NDR InvIT Trust InvIT",
@@ -42,7 +42,7 @@
       "type": "Mainboard",
       "price_band": "TBA",
       "price_upper": 0.0,
-      "gmp_rs": 61.0,
+      "gmp_rs": 90.0,
       "gmp_percent": 0.0,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
