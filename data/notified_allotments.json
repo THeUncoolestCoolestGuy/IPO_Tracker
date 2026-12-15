@@ -760,5 +760,23 @@
     "registrar": "Link Intime",
     "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
     "notified_at": "2026-12-15T02:30:56.221213"
+  },
+  "veritasfinance": {
+    "name": "VERITAS FINANCE LIMITED",
+    "registrar": "KFin Technologies",
+    "portal_url": "https://ipostatus.kfintech.com",
+    "notified_at": "2026-12-15T16:31:23.051396"
+  },
+  "milestonegears": {
+    "name": "MILESTONE GEARS LIMITED",
+    "registrar": "KFin Technologies",
+    "portal_url": "https://ipostatus.kfintech.com",
+    "notified_at": "2026-12-15T16:31:39.733039"
+  },
+  "mehtahitechindustries": {
+    "name": "MEHTA HITECH INDUSTRIES LIMITED",
+    "registrar": "KFin Technologies",
+    "portal_url": "https://ipostatus.kfintech.com",
+    "notified_at": "2026-12-15T16:31:56.030242"
   }
 }
