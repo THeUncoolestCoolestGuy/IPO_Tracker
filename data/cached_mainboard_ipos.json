@@ -1,26 +1,6 @@
 {
-  "_cached_at": "2026-12-16T16:30:52.078252+00:00",
+  "_cached_at": "2026-12-17T02:31:00.305182+00:00",
   "data": [
-    {
-      "name": "Sagar Defence Engineering",
-      "type": "Mainboard",
-      "price_band": "₹118.00 (20.41%)",
-      "price_upper": 20.41,
-      "gmp_rs": 20.0,
-      "gmp_percent": 20.41,
-      "date_range": "22 Dec - 24 Dec",
-      "start_date": "22 Dec",
-      "last_filing_date": "24 Dec",
-      "closing_today": false,
-      "status": "Upcoming",
-      "est_listing": "₹118.00 (20.41%)",
-      "subscription": "",
-      "ipo_size": "₹3412.00 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "IPOWatch"
-      ]
-    },
     {
       "name": "Transline Technologies",
       "type": "Mainboard",
@@ -36,24 +16,6 @@
       "est_listing": "",
       "subscription": "",
       "ipo_size": "",
-      "source": "InvestorGain",
-      "gmp_sources": []
-    },
-    {
-      "name": "Supreet Chemicals",
-      "type": "Mainboard",
-      "price_band": "₹0.00 (%)",
-      "price_upper": 0.0,
-      "gmp_rs": 0.0,
-      "gmp_percent": 0.0,
-      "date_range": "22 Dec - 24 Dec",
-      "start_date": "22 Dec",
-      "last_filing_date": "24 Dec",
-      "closing_today": false,
-      "status": "Upcoming",
-      "est_listing": "",
-      "subscription": "",
-      "ipo_size": "₹400.00 Cr",
       "source": "InvestorGain",
       "gmp_sources": []
     },
@@ -76,26 +38,43 @@
       "gmp_sources": []
     },
     {
-      "name": "Anjali Labtech",
+      "name": "Sagar Defence Engineering",
       "type": "Mainboard",
-      "price_band": "₹539",
-      "price_upper": 539.0,
-      "gmp_rs": 303.0,
-      "gmp_percent": 56.22,
-      "date_range": "18 Dec - 22 Dec",
-      "start_date": "18 Dec",
-      "last_filing_date": "22 Dec",
+      "price_band": "₹118.00 (20.41%)",
+      "price_upper": 20.41,
+      "gmp_rs": 27.0,
+      "gmp_percent": 0.0,
+      "date_range": "22 Dec - 24 Dec",
+      "start_date": "22 Dec",
+      "last_filing_date": "24 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "₹842 (56.22%)",
+      "est_listing": "",
       "subscription": "",
-      "ipo_size": "₹1100.00 Cr",
+      "ipo_size": "₹3409.50 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
-        "InvestorGain",
         "IPOGuru",
         "IPOWatch"
       ]
+    },
+    {
+      "name": "Supreet Chemicals",
+      "type": "Mainboard",
+      "price_band": "₹0.00 (%)",
+      "price_upper": 0.0,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "22 Dec - 24 Dec",
+      "start_date": "22 Dec",
+      "last_filing_date": "24 Dec",
+      "closing_today": false,
+      "status": "Upcoming",
+      "est_listing": "",
+      "subscription": "",
+      "ipo_size": "₹400.00 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": []
     },
     {
       "name": "NDR InvIT Trust InvIT",
@@ -116,20 +95,20 @@
       "gmp_sources": []
     },
     {
-      "name": "Carlsberg India",
+      "name": "Anjali Labtech",
       "type": "Mainboard",
-      "price_band": "₹425",
-      "price_upper": 425.0,
-      "gmp_rs": 88.0,
-      "gmp_percent": 20.71,
-      "date_range": "17 Dec - 21 Dec",
-      "start_date": "17 Dec",
-      "last_filing_date": "21 Dec",
+      "price_band": "₹539",
+      "price_upper": 539.0,
+      "gmp_rs": 303.0,
+      "gmp_percent": 56.22,
+      "date_range": "18 Dec - 22 Dec",
+      "start_date": "18 Dec",
+      "last_filing_date": "22 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "₹513 (20.71%)",
+      "est_listing": "₹842 (56.22%)",
       "subscription": "",
-      "ipo_size": "₹3672.80 Cr",
+      "ipo_size": "₹1100.00 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
@@ -137,24 +116,25 @@
       ]
     },
     {
-      "name": "Ujin Pharma",
+      "name": "Carlsberg India",
       "type": "Mainboard",
-      "price_band": "₹153",
-      "price_upper": 153.0,
-      "gmp_rs": 5.0,
-      "gmp_percent": 3.27,
+      "price_band": "₹425",
+      "price_upper": 425.0,
+      "gmp_rs": 90.0,
+      "gmp_percent": 21.18,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
-      "status": "Upcoming",
-      "est_listing": "₹158 (3.27%)",
+      "status": "Open",
+      "est_listing": "₹515 (21.18%)",
       "subscription": "",
-      "ipo_size": "₹293.02 Cr",
+      "ipo_size": "₹3672.80 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
-        "IPOGuru"
+        "IPOGuru",
+        "IPOWatch"
       ]
     },
     {
@@ -168,14 +148,15 @@
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
-      "status": "Upcoming",
+      "status": "Open",
       "est_listing": "₹845 (3.17%)",
       "subscription": "",
       "ipo_size": "₹306.72 Cr",
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
-        "IPOGuru"
+        "IPOGuru",
+        "IPOWatch"
       ]
     },
     {
@@ -189,12 +170,34 @@
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
-      "status": "Upcoming",
+      "status": "Open",
       "est_listing": "₹268 (0.00%)",
       "subscription": "",
       "ipo_size": "₹418.00 Cr",
       "source": "InvestorGain",
       "gmp_sources": []
+    },
+    {
+      "name": "Ujin Pharma",
+      "type": "Mainboard",
+      "price_band": "₹153",
+      "price_upper": 153.0,
+      "gmp_rs": 5.0,
+      "gmp_percent": 3.27,
+      "date_range": "17 Dec - 21 Dec",
+      "start_date": "17 Dec",
+      "last_filing_date": "21 Dec",
+      "closing_today": false,
+      "status": "Open",
+      "est_listing": "₹158 (3.27%)",
+      "subscription": "",
+      "ipo_size": "₹293.02 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru",
+        "IPOWatch"
+      ]
     },
     {
       "name": "Svatantra Microfin",
@@ -241,28 +244,6 @@
       ]
     },
     {
-      "name": "Atomberg Technologies",
-      "type": "Mainboard",
-      "price_band": "₹127",
-      "price_upper": 127.0,
-      "gmp_rs": 48.0,
-      "gmp_percent": 37.8,
-      "date_range": "11 Dec - 15 Dec",
-      "start_date": "11 Dec",
-      "last_filing_date": "15 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹175 (37.80%)",
-      "subscription": "132.64x",
-      "ipo_size": "₹1329.36 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru",
-        "IPOWatch"
-      ]
-    },
-    {
       "name": "OYO",
       "type": "Mainboard",
       "price_band": "₹13",
@@ -279,6 +260,49 @@
       "ipo_size": "₹3350.00 Cr",
       "source": "InvestorGain",
       "gmp_sources": []
+    },
+    {
+      "name": "Atomberg Technologies",
+      "type": "Mainboard",
+      "price_band": "₹127",
+      "price_upper": 127.0,
+      "gmp_rs": 49.0,
+      "gmp_percent": 38.58,
+      "date_range": "11 Dec - 15 Dec",
+      "start_date": "11 Dec",
+      "last_filing_date": "15 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹176 (38.58%)",
+      "subscription": "132.64x",
+      "ipo_size": "₹1329.36 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru",
+        "IPOWatch"
+      ]
+    },
+    {
+      "name": "Social Worth Technologies",
+      "type": "Mainboard",
+      "price_band": "₹179",
+      "price_upper": 179.0,
+      "gmp_rs": 3.0,
+      "gmp_percent": 1.68,
+      "date_range": "10 Dec - 14 Dec",
+      "start_date": "10 Dec",
+      "last_filing_date": "14 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹182 (1.68%)",
+      "subscription": "2.85x",
+      "ipo_size": "₹1418.39 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": [
+        "InvestorGain",
+        "IPOGuru"
+      ]
     },
     {
       "name": "Lalbaba Engineering",
@@ -298,30 +322,7 @@
       "source": "InvestorGain",
       "gmp_sources": [
         "InvestorGain",
-        "IPOGuru",
-        "IPOWatch"
-      ]
-    },
-    {
-      "name": "Social Worth Technologies",
-      "type": "Mainboard",
-      "price_band": "₹179",
-      "price_upper": 179.0,
-      "gmp_rs": 2.0,
-      "gmp_percent": 1.12,
-      "date_range": "10 Dec - 14 Dec",
-      "start_date": "10 Dec",
-      "last_filing_date": "14 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹181 (1.12%)",
-      "subscription": "2.85x",
-      "ipo_size": "₹1418.39 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": [
-        "InvestorGain",
-        "IPOGuru",
-        "IPOWatch"
+        "IPOGuru"
       ]
     },
     {
@@ -441,24 +442,6 @@
       ]
     },
     {
-      "name": "Travelstack Tech",
-      "type": "Mainboard",
-      "price_band": "₹175",
-      "price_upper": 175.0,
-      "gmp_rs": 0.0,
-      "gmp_percent": 0.0,
-      "date_range": "4 Dec - 8 Dec",
-      "start_date": "4 Dec",
-      "last_filing_date": "8 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹175 (0.00%)",
-      "subscription": "0.96x",
-      "ipo_size": "₹662.65 Cr",
-      "source": "InvestorGain",
-      "gmp_sources": []
-    },
-    {
       "name": "Integris Medtech",
       "type": "Mainboard",
       "price_band": "₹473",
@@ -479,6 +462,24 @@
       ]
     },
     {
+      "name": "Travelstack Tech",
+      "type": "Mainboard",
+      "price_band": "₹175",
+      "price_upper": 175.0,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "4 Dec - 8 Dec",
+      "start_date": "4 Dec",
+      "last_filing_date": "8 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹175 (0.00%)",
+      "subscription": "0.96x",
+      "ipo_size": "₹662.65 Cr",
+      "source": "InvestorGain",
+      "gmp_sources": []
+    },
+    {
       "name": "Oravel Stays Ltd (OYO)",
       "type": "Mainboard",
       "price_band": "₹13",
@@ -495,21 +496,6 @@
       "gmp_sources": [
         "IPOWatch"
       ]
-    },
-    {
-      "name": "NDR InvIT Trust",
-      "type": "Mainboard",
-      "price_band": "₹145.00 (0.00%)",
-      "price_upper": 0.0,
-      "gmp_rs": 0.0,
-      "gmp_percent": 0.0,
-      "date_range": "18 Dec - 22 Dec",
-      "start_date": "18 Dec",
-      "last_filing_date": "22 Dec",
-      "closing_today": false,
-      "status": "Upcoming",
-      "est_listing": "₹145.00 (0.00%)",
-      "gmp_sources": []
     }
   ]
 }
