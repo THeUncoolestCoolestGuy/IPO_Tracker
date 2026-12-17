@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-17T07:01:07.419807+00:00",
+  "_cached_at": "2026-12-17T16:30:59.508722+00:00",
   "data": [
     {
       "name": "Transline Technologies",
@@ -26,18 +26,20 @@
       "type": "Mainboard",
       "price_band": "₹134",
       "price_upper": 134.0,
-      "gmp_rs": 0.0,
-      "gmp_percent": 0.0,
+      "gmp_rs": 136.0,
+      "gmp_percent": 100.0,
       "date_range": "24 Dec - 28 Dec",
       "start_date": "24 Dec",
       "last_filing_date": "28 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "₹134 (0.00%)",
+      "est_listing": "Upcoming",
       "subscription": "",
       "ipo_size": "",
       "source": "InvestorGain",
-      "gmp_sources": []
+      "gmp_sources": [
+        "IPOWatch"
+      ]
     },
     {
       "name": "Sagar Defence Engineering",
@@ -65,18 +67,20 @@
       "type": "Mainboard",
       "price_band": "₹400",
       "price_upper": 400.0,
-      "gmp_rs": 0.0,
-      "gmp_percent": 0.0,
+      "gmp_rs": 142.0,
+      "gmp_percent": 100.0,
       "date_range": "24 Dec - 28 Dec",
       "start_date": "24 Dec",
       "last_filing_date": "28 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "₹400 (0.00%)",
+      "est_listing": "Upcoming",
       "subscription": "",
       "ipo_size": "",
       "source": "InvestorGain",
-      "gmp_sources": []
+      "gmp_sources": [
+        "IPOWatch"
+      ]
     },
     {
       "name": "NDR InvIT Trust InvIT",
