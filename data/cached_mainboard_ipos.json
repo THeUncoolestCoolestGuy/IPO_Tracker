@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-18T02:30:59.440741+00:00",
+  "_cached_at": "2026-12-18T07:01:00.959344+00:00",
   "data": [
     {
       "name": "Transline Technologies",
@@ -8,9 +8,9 @@
       "price_upper": 280.0,
       "gmp_rs": 280.0,
       "gmp_percent": 100.0,
-      "date_range": "21 Dec - 23 Dec",
-      "start_date": "21 Dec",
-      "last_filing_date": "23 Dec",
+      "date_range": "30 Dec - 31 Dec",
+      "start_date": "30 Dec",
+      "last_filing_date": "31 Dec",
       "closing_today": false,
       "status": "Upcoming",
       "est_listing": "Upcoming",
@@ -251,20 +251,18 @@
       "type": "Mainboard",
       "price_band": "₹1329",
       "price_upper": 1329.0,
-      "gmp_rs": 49.0,
-      "gmp_percent": 38.58,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
       "date_range": "15 Dec - 16 Dec",
       "start_date": "15 Dec",
       "last_filing_date": "16 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹176 (38.58%)",
+      "est_listing": "₹1329 (0.00%)",
       "subscription": "",
       "ipo_size": "",
       "source": "InvestorGain",
-      "gmp_sources": [
-        "IPOGuru"
-      ]
+      "gmp_sources": []
     },
     {
       "name": "OYO",
@@ -462,22 +460,6 @@
       "subscription": "",
       "ipo_size": "",
       "source": "InvestorGain",
-      "gmp_sources": []
-    },
-    {
-      "name": "Oravel Stays Ltd (OYO)",
-      "type": "Mainboard",
-      "price_band": "₹13",
-      "price_upper": 13.0,
-      "gmp_rs": 0.0,
-      "gmp_percent": 0.0,
-      "date_range": "11 Dec - 15 Dec",
-      "start_date": "11 Dec",
-      "last_filing_date": "15 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹13 (0.00%)",
-      "source": "IPOGuru",
       "gmp_sources": []
     },
     {
