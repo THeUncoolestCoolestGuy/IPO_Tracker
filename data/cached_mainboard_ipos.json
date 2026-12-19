@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-18T16:30:59.667593+00:00",
+  "_cached_at": "2026-12-19T02:30:52.642495+00:00",
   "data": [
     {
       "name": "Transline Technologies",
@@ -45,14 +45,14 @@
       "type": "Mainboard",
       "price_band": "₹3409",
       "price_upper": 3409.0,
-      "gmp_rs": 6.5,
-      "gmp_percent": 6.63,
+      "gmp_rs": 7.5,
+      "gmp_percent": 7.65,
       "date_range": "24 Dec - 28 Dec",
       "start_date": "24 Dec",
       "last_filing_date": "28 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "₹104 (6.63%)",
+      "est_listing": "₹106 (7.65%)",
       "subscription": "",
       "ipo_size": "",
       "source": "InvestorGain",
