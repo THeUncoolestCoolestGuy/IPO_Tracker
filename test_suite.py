@@ -55,6 +55,8 @@ from scraper import (
 )
 from tracker import (
     _format_gmp_pair,
+    _format_date_countdown,
+    _split_lot_and_amount,
     format_ipo_dates,
     format_morning_alert,
     format_reminder_alert,
@@ -346,14 +348,24 @@ def run_all_tests() -> TestResultTracker:
             and "[ADMIN ONLY]" in low_msg
             and "LowActive Corp IPO" in low_msg
             and "LowUpcoming Corp IPO" in low_msg
-            and "Market Lot:" in low_msg and "18 Shares (₹14,742)" in low_msg
-            and "Issue Size:" in low_msg and "₹306.72 Cr" in low_msg
+            and "<b>Lot Size:</b> 18" in low_msg and "<b>Min. Amt:</b> ₹14,742" in low_msg
+            and "<b>Issue Size:</b> ₹306.72 Cr" in low_msg
             and "Est: ₹849" in low_msg
-            and "3.73x" in low_msg
-            and "Price Band:</b> TBA" in low_msg
+            and "<b>Subs:</b> 3.73x" in low_msg
+            and "<b>Offer Price:</b> TBA" in low_msg
             and format_admin_low_gmp_alert([], []) == ""
         )
         tracker.record(g4, "Admin Low-GMP IPO Ji Card HTML Balance & Content", low_fmt_ok)
+
+        # Countdown pills & lot splitting (matching IPO Ji app screenshot)
+        tomorrow_day = (now + timedelta(days=1)).strftime("%d %b")
+        cd_ok = (
+            "CLOSES TODAY" in _format_date_countdown({"start_date": yesterday_str, "last_filing_date": today_str, "closing_today": True, "status": "Open"})
+            and "Closes tomorrow" in _format_date_countdown({"start_date": yesterday_str, "last_filing_date": tomorrow_day, "closing_today": False, "status": "Open"})
+            and "Opens tomorrow" in _format_date_countdown({"start_date": tomorrow_day, "last_filing_date": future_str, "closing_today": False, "status": "Upcoming"})
+            and _split_lot_and_amount("35 Shares (₹14,875)") == ("35", "₹14,875")
+        )
+        tracker.record(g4, "IPO Ji Card Countdowns (Closes/Opens tomorrow) & Lot Splitting", cd_ok)
 
         with patch("notifiers.telegram_notifier.TelegramNotifier.send_direct", return_value=True) as mock_direct, \
              patch("tracker.dispatch_alert") as mock_broadcast:

@@ -194,6 +194,51 @@ def _format_gmp_pair(gmp_rs: float, gmp_pct: float) -> Tuple[str, str]:
     return rs_str, pct_str
 
 
+def _format_date_countdown(ipo: Dict) -> str:
+    """
+    Build clean IPO Ji-style urgency / countdown label from open/close dates
+    e.g. '⚠️ CLOSES TODAY!', 'Closes tomorrow', 'Closes in 2 days', 'Opens tomorrow'.
+    """
+    from scraper import parse_date_str_to_date
+
+    today = datetime.now().date()
+    start_dt = parse_date_str_to_date(ipo.get("start_date", ""))
+    last_dt = parse_date_str_to_date(ipo.get("last_filing_date", ""))
+    start_d = start_dt.date() if start_dt else None
+    last_d = last_dt.date() if last_dt else None
+
+    if ipo.get("closing_today") or (last_d is not None and last_d == today):
+        return "⚠️ <b>CLOSES TODAY!</b>"
+
+    status = ipo.get("status", "").lower()
+    if last_d is not None and (status == "open" or (start_d is not None and start_d <= today < last_d)):
+        days_left = (last_d - today).days
+        if days_left == 1:
+            return "<b>Closes tomorrow</b>"
+        if days_left > 1:
+            return f"Closes in {days_left} days"
+
+    if start_d is not None and start_d > today:
+        days_to_open = (start_d - today).days
+        if days_to_open == 1:
+            return "<b>Opens tomorrow</b>"
+        if days_to_open > 1:
+            return f"Opens in {days_to_open} days"
+
+    return ""
+
+
+def _split_lot_and_amount(lot_size_str: str) -> Tuple[str, str]:
+    """Split '35 Shares (₹14,875)' into ('35', '₹14,875') matching IPO Ji app cards."""
+    if not lot_size_str:
+        return "", ""
+    qty_m = re.search(r"([\d,]+)\s*shares?", lot_size_str, re.IGNORECASE)
+    amt_m = re.search(r"(₹\s*[\d,]+)", lot_size_str)
+    qty = qty_m.group(1) if qty_m else lot_size_str.strip()
+    amt = amt_m.group(1).replace(" ", "") if amt_m else ""
+    return qty, amt
+
+
 def _format_ipo_card(
     ipo: Dict,
     index: Optional[int] = None,
@@ -201,8 +246,9 @@ def _format_ipo_card(
     closing_cutoff: bool = False
 ) -> List[str]:
     """
-    Render a clean, scannable IPO Ji-style vertical card for Telegram HTML alerts.
-    Includes IPO Date, Price Band, Unofficial GMP + Est. Listing, Market Lot, Issue Size & Sub.
+    Render a clean, mobile-first IPO Ji-style vertical card mirroring the IPO Ji app
+    (Live/Upcoming pill, Date + Countdown, Offer Price, Lot Size, Subs, Issue Size, Min. Amount)
+    with a BOLD multi-source Unofficial GMP banner.
     """
     from scraper import _parse_price_band
 
@@ -219,7 +265,17 @@ def _format_ipo_card(
     gmp_rs_val = float(ipo.get("gmp_rs") or 0.0)
     gmp_pct_val = float(ipo.get("gmp_percent") or 0.0)
     gmp_rs, gmp_pct = _format_gmp_pair(gmp_rs_val, gmp_pct_val)
-    fire = " 🔥" if gmp_pct_val >= 15.0 else ""
+
+    if gmp_pct_val >= 15.0:
+        gmp_icon = "🔥"
+    elif gmp_pct_val >= 10.0:
+        gmp_icon = "📊"
+    elif gmp_pct_val > 0.0:
+        gmp_icon = "📈"
+    elif gmp_pct_val < 0.0:
+        gmp_icon = "📉"
+    else:
+        gmp_icon = "➖"
 
     est_note = ""
     if price_upper > 0:
@@ -228,36 +284,41 @@ def _format_ipo_card(
         est_note = f"  •  Est: {est_str}"
 
     status_raw = ipo.get("status", "").upper()
-    if ipo.get("closing_today"):
-        badge = "  •  ⚠️ <b>CLOSES TODAY</b>"
-    elif include_status_badge and status_raw == "OPEN":
-        badge = "  •  🟢 <b>OPEN</b>"
-    elif include_status_badge and status_raw == "UPCOMING":
-        badge = "  •  ⏳ <b>UPCOMING</b>"
+    if not include_status_badge:
+        status_pill = ""
+    elif ipo.get("closing_today") or status_raw == "OPEN":
+        status_pill = "🔴 <b>Live</b>"
+    elif status_raw == "UPCOMING":
+        status_pill = "⏳ <b>Upcoming</b>"
     else:
-        badge = ""
+        status_pill = f"<b>{status_raw}</b>"
+
+    countdown = _format_date_countdown(ipo)
+    meta_strip_parts = [p for p in [status_pill, f"🕒 <b>IPO Date:</b> {format_ipo_dates(ipo)}", countdown] if p]
+
+    lot_qty, min_amt = _split_lot_and_amount(ipo.get("lot_size", "").strip())
+    sub = ipo.get("subscription", "").strip()
+    ipo_size = ipo.get("ipo_size", "").strip()
 
     prefix = f"{index}. " if index is not None else "• "
     card = [
-        f"📌 <b>{prefix}{display_name}</b>{badge}",
-        f"   🗓️ <b>IPO Date:</b> {format_ipo_dates(ipo)}",
-        f"   🏷️ <b>Price Band:</b> {price}",
-        f"   📈 <b>Est. GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>){fire}{est_note}",
+        f"📌 <b>{prefix}{display_name}</b>",
+        f"   {'  •  '.join(meta_strip_parts)}",
+        f"   {gmp_icon} <b>GMP: {gmp_rs} ({gmp_pct}){est_note}</b>",
     ]
 
-    lot_size = ipo.get("lot_size", "").strip()
-    if lot_size:
-        card.append(f"   📦 <b>Market Lot:</b> {lot_size}")
-
-    meta_parts = []
-    ipo_size = ipo.get("ipo_size", "").strip()
-    sub = ipo.get("subscription", "").strip()
-    if ipo_size:
-        meta_parts.append(f"💼 <b>Issue Size:</b> {ipo_size}")
+    row1_parts = [f"<b>Offer Price:</b> {price}"]
     if sub:
-        meta_parts.append(f"📊 <b>Sub:</b> {sub}")
-    if meta_parts:
-        card.append(f"   {'  |  '.join(meta_parts)}")
+        row1_parts.append(f"<b>Subs:</b> {sub}")
+    card.append(f"   • {'  |  '.join(row1_parts)}")
+
+    if lot_qty and min_amt:
+        card.append(f"   • <b>Lot Size:</b> {lot_qty}  |  <b>Min. Amt:</b> {min_amt}")
+    elif lot_qty:
+        card.append(f"   • <b>Lot Size:</b> {lot_qty}")
+
+    if ipo_size:
+        card.append(f"   • <b>Issue Size:</b> {ipo_size}")
 
     if closing_cutoff:
         card.append("   ⏰ <b>Cut-off:</b> TODAY at 5:00 PM IST")
