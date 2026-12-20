@@ -6,6 +6,7 @@ Prioritizes GMP > 15% at the top, and displays 10% - 15% at the end.
 """
 
 import sys
+import re
 import json
 import logging
 from datetime import datetime, timedelta
@@ -179,12 +180,112 @@ def _format_gmp_pair(gmp_rs: float, gmp_pct: float) -> Tuple[str, str]:
     return rs_str, pct_str
 
 
+def _format_ipo_card(
+    ipo: Dict,
+    index: Optional[int] = None,
+    include_status_badge: bool = True,
+    closing_cutoff: bool = False
+) -> List[str]:
+    """
+    Render a clean, scannable IPO Ji-style vertical card for Telegram HTML alerts.
+    Includes IPO Date, Price Band, Unofficial GMP + Est. Listing, Market Lot, Issue Size & Sub.
+    """
+    from scraper import _parse_price_band
+
+    raw_name = ipo["name"].strip()
+    display_name = raw_name if re.search(r"\bipo\b", raw_name, re.IGNORECASE) else f"{raw_name} IPO"
+
+    price = ipo.get("price_band", "TBA").strip()
+    if not price or price == "₹0":
+        price = "TBA"
+    price_upper = float(ipo.get("price_upper") or 0.0)
+    if price_upper <= 0.0 and price != "TBA":
+        price_upper = _parse_price_band(price)
+
+    gmp_rs_val = float(ipo.get("gmp_rs") or 0.0)
+    gmp_pct_val = float(ipo.get("gmp_percent") or 0.0)
+    gmp_rs, gmp_pct = _format_gmp_pair(gmp_rs_val, gmp_pct_val)
+    fire = " 🔥" if gmp_pct_val >= 15.0 else ""
+
+    est_note = ""
+    if price_upper > 0:
+        est_price = price_upper + gmp_rs_val
+        est_str = f"₹{est_price:,.0f}" if float(est_price).is_integer() else f"₹{est_price:,.1f}"
+        est_note = f"  •  Est: {est_str}"
+
+    status_raw = ipo.get("status", "").upper()
+    if ipo.get("closing_today"):
+        badge = "  •  ⚠️ <b>CLOSES TODAY</b>"
+    elif include_status_badge and status_raw == "OPEN":
+        badge = "  •  🟢 <b>OPEN</b>"
+    elif include_status_badge and status_raw == "UPCOMING":
+        badge = "  •  ⏳ <b>UPCOMING</b>"
+    else:
+        badge = ""
+
+    prefix = f"{index}. " if index is not None else "• "
+    card = [
+        f"📌 <b>{prefix}{display_name}</b>{badge}",
+        f"   🗓️ <b>IPO Date:</b> {format_ipo_dates(ipo)}",
+        f"   🏷️ <b>Price Band:</b> {price}",
+        f"   📈 <b>Est. GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>){fire}{est_note}",
+    ]
+
+    lot_size = ipo.get("lot_size", "").strip()
+    if lot_size:
+        card.append(f"   📦 <b>Market Lot:</b> {lot_size}")
+
+    meta_parts = []
+    ipo_size = ipo.get("ipo_size", "").strip()
+    sub = ipo.get("subscription", "").strip()
+    if ipo_size:
+        meta_parts.append(f"💼 <b>Issue Size:</b> {ipo_size}")
+    if sub:
+        meta_parts.append(f"📊 <b>Sub:</b> {sub}")
+    if meta_parts:
+        card.append(f"   {'  |  '.join(meta_parts)}")
+
+    if closing_cutoff:
+        card.append("   ⏰ <b>Cut-off:</b> TODAY at 5:00 PM IST")
+
+    card.append("")
+    return card
+
+
+def _format_broker_footer(compact: bool = False) -> List[str]:
+    """Render standardized 1-Click Apply & Free Demat Account footer links."""
+    lines = [
+        "<i>ℹ️ GMP values are unofficial grey-market estimates for reference only.</i>",
+        "────────────────────────",
+        "📲 <b>1-Click Apply:</b>",
+        (
+            f'<a href="{BROKER_APP_LINKS["Kite"]}">Kite</a>  •  '
+            f'<a href="{BROKER_APP_LINKS["Upstox"]}">Upstox</a>  •  '
+            f'<a href="{BROKER_APP_LINKS["Groww"]}">Groww</a>  •  '
+            f'<a href="{BROKER_APP_LINKS["Sharekhan"]}">Sharekhan</a>'
+        ),
+        "",
+        "🎁 <b>Open Free Demat Account:</b>",
+    ]
+    if compact:
+        lines.append(
+            f'• <a href="{Config.ZERODHA_REFERRAL_URL}">Zerodha Kite</a>  •  '
+            f'<a href="{Config.UPSTOX_REFERRAL_URL}">Upstox</a>  •  '
+            f'<a href="{Config.GROWW_REFERRAL_URL}">Groww</a>'
+        )
+    else:
+        lines.append(f'• <a href="{Config.ZERODHA_REFERRAL_URL}">Zerodha Kite</a>')
+        lines.append(f'• <a href="{Config.UPSTOX_REFERRAL_URL}">Upstox</a> (Zero AMC)')
+        lines.append(f'• <a href="{Config.GROWW_REFERRAL_URL}">Groww</a> (Code: <code>{Config.GROWW_REFERRAL_CODE}</code>)')
+    return lines
+
+
 def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[Dict]] = None) -> str:
     """
-    Format clean, spacious, visually appealing 8:00 AM IST Morning Alert.
-    - If active IPOs exist: Shows Strong Conviction (GMP > 15%) first, Moderate (10%-15%) second.
-    - If NO active IPOs: Explicitly states 'No Mainboard IPOs currently active or closing today.'
-    - Under either case, displays upcoming IPOs opening in the next 1-2 days.
+    Format clean, IPO Ji-style 8:00 AM IST Morning Alert.
+    - If active IPOs exist: Shows Strong Conviction (GMP >= 15%), Moderate (10%-15%), and Closing-Today (<10%).
+    - If NO active IPOs: Explicitly states 'No Mainboard IPOs are currently active or closing today.'
+    - Displays upcoming IPOs opening in the next 1-2 days.
     """
     if upcoming_ipos is None:
         upcoming_ipos = []
@@ -192,108 +293,58 @@ def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[D
     today_str = datetime.now().strftime("%d %b %Y")
     lines = [
         f"🔔 <b>MAINBOARD IPO ALERT</b> • {today_str}",
+        "━━━━━━━━━━━━━━━━━━━━━━",
         ""
     ]
 
     strong_ipos = [ipo for ipo in active_ipos if ipo.get("gmp_percent", 0.0) >= 15.0]
     moderate_ipos = [ipo for ipo in active_ipos if 10.0 <= ipo.get("gmp_percent", 0.0) < 15.0]
+    closing_other = [ipo for ipo in active_ipos if ipo.get("closing_today") and ipo.get("gmp_percent", 0.0) < 10.0]
 
-    # Section 1: Active IPOs (or explicit "No active IPO" message)
     if active_ipos:
         if strong_ipos:
             lines.append("🔥 <b>STRONG CONVICTION (GMP &gt; 15%):</b>")
             lines.append("")
             for idx, ipo in enumerate(strong_ipos, 1):
-                name = ipo['name']
-                price = ipo['price_band']
-                gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
-                ipo_dates = format_ipo_dates(ipo)
-                status = ipo['status'].upper()
-                sub = ipo.get("subscription", "")
-                closing_note = "  ⚠️ <b>(CLOSES TODAY!)</b>" if ipo.get("closing_today") else ""
-
-                lines.append(f"<b>{idx}. {name}</b>")
-                lines.append(f"   • <b>GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>) 🔥{closing_note}")
-                lines.append(f"   • <b>Price:</b> {price}")
-                if sub:
-                    lines.append(f"   • <b>Sub:</b> {sub}")
-                lines.append(f"   • <b>IPO Date:</b> {ipo_dates}")
-                lines.append(f"   • <b>Status:</b> {status}")
-                lines.append("")
+                lines.extend(_format_ipo_card(ipo, index=idx))
 
         if moderate_ipos:
-            lines.append("────────────────────────")
+            if strong_ipos:
+                lines.append("────────────────────────")
             lines.append("📊 <b>MODERATE GMP (10% – 15%):</b>")
             lines.append("")
-            for ipo in moderate_ipos:
-                name = ipo['name']
-                price = ipo['price_band']
-                gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
-                closing_note = " ⚠️ <b>(CLOSES TODAY!)</b>" if ipo.get("closing_today") else ""
-                sub_note = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
-                ipo_dates = format_ipo_dates(ipo)
-                lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price}{sub_note} | Date: {ipo_dates}{closing_note}")
-            lines.append("")
+            for idx, ipo in enumerate(moderate_ipos, 1):
+                lines.extend(_format_ipo_card(ipo, index=idx))
 
-        closing_other = [ipo for ipo in active_ipos if ipo.get("closing_today") and ipo.get("gmp_percent", 0.0) < 10.0]
         if closing_other:
-            lines.append("────────────────────────")
+            if strong_ipos or moderate_ipos:
+                lines.append("────────────────────────")
             lines.append("⚠️ <b>ALSO CLOSING TODAY (Subdued GMP &lt; 10%):</b>")
             lines.append("")
-            for ipo in closing_other:
-                name = ipo['name']
-                price = ipo['price_band']
-                gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
-                sub_note = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
-                ipo_dates = format_ipo_dates(ipo)
-                lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price}{sub_note} | Date: {ipo_dates} ⚠️ (CLOSES TODAY!)")
-            lines.append("")
+            for idx, ipo in enumerate(closing_other, 1):
+                lines.extend(_format_ipo_card(ipo, index=idx))
     else:
         lines.append("ℹ️ <b>No Mainboard IPOs are currently active or closing today.</b>")
         lines.append("")
 
-    # Section 2: Upcoming in next 1-2 days
     if upcoming_ipos:
         lines.append("────────────────────────")
         lines.append("📅 <b>UPCOMING (Opening in Next 1–2 Days):</b>")
         lines.append("")
         for idx, ipo in enumerate(upcoming_ipos, 1):
-            name = ipo['name']
-            price = ipo['price_band']
-            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
-            ipo_dates = format_ipo_dates(ipo)
-            fire = " 🔥" if ipo.get("gmp_percent", 0.0) >= 15.0 else ""
-
-            lines.append(f"<b>{idx}. {name}</b>")
-            lines.append(f"   • <b>GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>){fire}")
-            lines.append(f"   • <b>Price Band:</b> {price}")
-            lines.append(f"   • <b>IPO Date:</b> {ipo_dates}")
-            lines.append("")
+            lines.extend(_format_ipo_card(ipo, index=idx))
     elif not active_ipos:
         lines.append("────────────────────────")
         lines.append("📅 <i>No new Mainboard IPOs scheduled to open in the next 1–2 days.</i>")
         lines.append("")
 
-    lines.append("<i>ℹ️ GMP values are unofficial grey-market estimates for reference only.</i>")
-    lines.append("────────────────────────")
-    lines.append("📲 <b>1-Click Apply:</b>")
-    lines.append(
-        f'<a href="{BROKER_APP_LINKS["Kite"]}">Kite</a>  •  '
-        f'<a href="{BROKER_APP_LINKS["Upstox"]}">Upstox</a>  •  '
-        f'<a href="{BROKER_APP_LINKS["Groww"]}">Groww</a>  •  '
-        f'<a href="{BROKER_APP_LINKS["Sharekhan"]}">Sharekhan</a>'
-    )
-    lines.append("")
-    lines.append("🎁 <b>Open Free Demat Account:</b>")
-    lines.append(f'• <a href="{Config.ZERODHA_REFERRAL_URL}">Zerodha Kite</a>')
-    lines.append(f'• <a href="{Config.UPSTOX_REFERRAL_URL}">Upstox</a> (Zero AMC)')
-    lines.append(f'• <a href="{Config.GROWW_REFERRAL_URL}">Groww</a> (Code: <code>{Config.GROWW_REFERRAL_CODE}</code>)')
+    lines.extend(_format_broker_footer(compact=False))
     return "\n".join(lines).strip()
 
 
 def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
     """
-    Format clean, spacious 12:30 PM IST Reminder Alert.
+    Format clean, IPO Ji-style 12:30 PM IST Reminder Alert.
     Prioritizes IPOs closing TODAY or currently OPEN.
     Returns (message_text, has_urgent_closing_today).
     """
@@ -303,46 +354,18 @@ def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
 
     lines = [
         f"⚠️ <b>IPO REMINDER ALERT</b> • {today_str}",
+        "━━━━━━━━━━━━━━━━━━━━━━",
         ""
     ]
 
     if closing_today:
         lines.append("🚨 <b>CLOSING TODAY (Last Chance to Apply!):</b>")
         lines.append("")
-        for ipo in closing_today:
-            name = ipo['name']
-            gmp_val_pct = ipo.get('gmp_percent', 0.0)
-            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), gmp_val_pct)
-            fire = " 🔥" if gmp_val_pct >= 15.0 else ""
-            sub = ipo.get("subscription", "")
-            ipo_dates = format_ipo_dates(ipo)
-            lines.append(f"<b>• {name}</b>")
-            lines.append(f"   • <b>GMP:</b> {gmp_rs} (<b>{gmp_pct}</b>){fire}")
-            lines.append(f"   • <b>Price Band:</b> {ipo['price_band']}")
-            if sub:
-                lines.append(f"   • <b>Sub:</b> {sub}")
-            lines.append(f"   • <b>IPO Date:</b> {ipo_dates}")
-            lines.append("   • <b>Cut-off:</b> TODAY at 5:00 PM IST")
-            lines.append("")
+        for idx, ipo in enumerate(closing_today, 1):
+            lines.extend(_format_ipo_card(ipo, index=idx, include_status_badge=False, closing_cutoff=True))
 
         lines.append("⏰ <i>Submit your ASBA / UPI bid before 5:00 PM IST today!</i>")
-        lines.append("<i>ℹ️ GMP values are unofficial grey-market estimates for reference only.</i>")
-        lines.append("")
-        lines.append("────────────────────────")
-        lines.append("📲 <b>1-Click Apply:</b>")
-        lines.append(
-            f'<a href="{BROKER_APP_LINKS["Kite"]}">Kite</a>  •  '
-            f'<a href="{BROKER_APP_LINKS["Upstox"]}">Upstox</a>  •  '
-            f'<a href="{BROKER_APP_LINKS["Groww"]}">Groww</a>  •  '
-            f'<a href="{BROKER_APP_LINKS["Sharekhan"]}">Sharekhan</a>'
-        )
-        lines.append("")
-        lines.append("🎁 <b>Open Demat Account:</b>")
-        lines.append(
-            f'• <a href="{Config.ZERODHA_REFERRAL_URL}">Zerodha Kite</a>  •  '
-            f'<a href="{Config.UPSTOX_REFERRAL_URL}">Upstox</a>  •  '
-            f'<a href="{Config.GROWW_REFERRAL_URL}">Groww</a>'
-        )
+        lines.extend(_format_broker_footer(compact=True))
         return "\n".join(lines).strip(), True
 
     elif currently_open:
@@ -352,42 +375,18 @@ def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
         if strong_open:
             lines.append("🔥 <b>Active Mainboard IPOs OPEN (GMP &gt; 15%):</b>")
             lines.append("")
-            for ipo in strong_open:
-                name = ipo['name']
-                _, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
-                sub_str = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
-                ipo_dates = format_ipo_dates(ipo)
-                lines.append(f"<b>• {name}</b>")
-                lines.append(f"   • <b>GMP:</b> {gmp_pct}{sub_str}")
-                lines.append(f"   • <b>IPO Date:</b> {ipo_dates}")
-                lines.append("")
+            for idx, ipo in enumerate(strong_open, 1):
+                lines.extend(_format_ipo_card(ipo, index=idx))
 
         if moderate_open:
+            if strong_open:
+                lines.append("────────────────────────")
             lines.append("📊 <b>Moderate GMP OPEN (10% – 15%):</b>")
             lines.append("")
-            for ipo in moderate_open:
-                _, gmp_pct = _format_gmp_pair(ipo.get('gmp_rs', 0.0), ipo.get('gmp_percent', 0.0))
-                sub_str = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
-                ipo_dates = format_ipo_dates(ipo)
-                lines.append(f"• <b>{ipo['name']}</b>: GMP <b>{gmp_pct}</b>{sub_str} | Date: {ipo_dates}")
-            lines.append("")
+            for idx, ipo in enumerate(moderate_open, 1):
+                lines.extend(_format_ipo_card(ipo, index=idx))
 
-        lines.append("<i>ℹ️ GMP values are unofficial grey-market estimates for reference only.</i>")
-        lines.append("────────────────────────")
-        lines.append("📲 <b>1-Click Apply:</b>")
-        lines.append(
-            f'<a href="{BROKER_APP_LINKS["Kite"]}">Kite</a>  •  '
-            f'<a href="{BROKER_APP_LINKS["Upstox"]}">Upstox</a>  •  '
-            f'<a href="{BROKER_APP_LINKS["Groww"]}">Groww</a>  •  '
-            f'<a href="{BROKER_APP_LINKS["Sharekhan"]}">Sharekhan</a>'
-        )
-        lines.append("")
-        lines.append("🎁 <b>Open Demat Account:</b>")
-        lines.append(
-            f'• <a href="{Config.ZERODHA_REFERRAL_URL}">Zerodha Kite</a>  •  '
-            f'<a href="{Config.UPSTOX_REFERRAL_URL}">Upstox</a>  •  '
-            f'<a href="{Config.GROWW_REFERRAL_URL}">Groww</a>'
-        )
+        lines.extend(_format_broker_footer(compact=True))
         return "\n".join(lines).strip(), False
 
     return "", False
@@ -399,7 +398,7 @@ def format_admin_low_gmp_alert(
     threshold: float = 10.0
 ) -> str:
     """
-    Format private Admin-only digest listing non-closed Mainboard IPOs with GMP < threshold.
+    Format private Admin-only IPO Ji-style watchlist listing non-closed Mainboard IPOs with GMP < threshold.
     Strictly sent to Config.ADMIN_CHAT_ID only — never to general subscribers.
     """
     if not low_active and not low_upcoming:
@@ -408,39 +407,25 @@ def format_admin_low_gmp_alert(
     today_str = datetime.now().strftime("%d %b %Y")
     thresh_label = f"{threshold:.0f}%" if float(threshold).is_integer() else f"{threshold:.1f}%"
     lines = [
-        f"🔒 <b>[ADMIN ONLY] LOW-GMP MAINBOARD IPOs (&lt; {thresh_label})</b> • {today_str}",
+        f"🔒 <b>[ADMIN ONLY] LOW-GMP MAINBOARD IPOs (&lt; {thresh_label})</b>",
+        f"📅 <i>{today_str}</i>",
+        "━━━━━━━━━━━━━━━━━━━━━━",
         ""
     ]
 
     if low_active:
         lines.append(f"📉 <b>OPEN / ACTIVE (&lt; {thresh_label} GMP):</b>")
         lines.append("")
-        for ipo in low_active:
-            name = ipo["name"]
-            price = ipo.get("price_band", "TBA")
-            if price == "₹0":
-                price = "TBA"
-            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get("gmp_rs", 0.0), ipo.get("gmp_percent", 0.0))
-            sub_note = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
-            closing_note = " ⚠️ <b>(CLOSES TODAY!)</b>" if ipo.get("closing_today") else ""
-            ipo_dates = format_ipo_dates(ipo)
-            lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price}{sub_note} | Date: {ipo_dates}{closing_note}")
-        lines.append("")
+        for idx, ipo in enumerate(low_active, 1):
+            lines.extend(_format_ipo_card(ipo, index=idx))
 
     if low_upcoming:
         if low_active:
             lines.append("────────────────────────")
         lines.append(f"🗓️ <b>UPCOMING (&lt; {thresh_label} GMP):</b>")
         lines.append("")
-        for ipo in low_upcoming:
-            name = ipo["name"]
-            price = ipo.get("price_band", "TBA")
-            if price == "₹0":
-                price = "TBA"
-            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get("gmp_rs", 0.0), ipo.get("gmp_percent", 0.0))
-            ipo_dates = format_ipo_dates(ipo)
-            lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price} | Date: {ipo_dates}")
-        lines.append("")
+        for idx, ipo in enumerate(low_upcoming, 1):
+            lines.extend(_format_ipo_card(ipo, index=idx))
 
     lines.append("────────────────────────")
     lines.append("<i>ℹ️ Private Admin watchlist only — excluded from subscriber broadcasts. Unofficial GMP estimates.</i>")

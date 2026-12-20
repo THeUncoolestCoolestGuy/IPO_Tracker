@@ -402,7 +402,7 @@ def fetch_nse_upcoming_ipos() -> List[Dict]:
 
 def _parse_investorgain_header(cells: List[str]) -> Dict[str, int]:
     """Build dynamic column map from an InvestorGain header row (handles GMP removal cleanly)."""
-    cmap = {"name": 0, "gmp": -1, "sub": -1, "price": -1, "size": -1, "open": -1, "close": -1}
+    cmap = {"name": 0, "gmp": -1, "sub": -1, "price": -1, "size": -1, "lot": -1, "open": -1, "close": -1}
     for idx, raw_h in enumerate(cells):
         h = re.sub(r"[^a-z0-9\s%]", "", raw_h.lower()).strip()
         if "name" in h:
@@ -415,6 +415,8 @@ def _parse_investorgain_header(cells: List[str]) -> Dict[str, int]:
             cmap["price"] = idx
         elif "size" in h:
             cmap["size"] = idx
+        elif h == "lot" or "lot size" in h:
+            cmap["lot"] = idx
         elif "open" in h:
             cmap["open"] = idx
         elif "close" in h:
@@ -446,7 +448,7 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
         rows = table.find_all("tr")
 
         # Default legacy 9+ col map for headerless mocks (e.g. unit tests), updated dynamically if header row exists
-        col_map = {"name": 0, "gmp": 1, "sub": 3, "price": 4, "size": 5, "open": 7, "close": 8}
+        col_map = {"name": 0, "gmp": 1, "sub": 3, "price": 4, "size": 5, "lot": 6, "open": 7, "close": 8}
         results = []
 
         for row in rows:
@@ -479,6 +481,7 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
             raw_sub = cells[col_map["sub"]] if 0 <= col_map["sub"] < len(cells) else ""
             raw_price = cells[col_map["price"]] if 0 <= col_map["price"] < len(cells) else ""
             raw_size = cells[col_map["size"]] if 0 <= col_map["size"] < len(cells) else ""
+            raw_lot = cells[col_map["lot"]] if 0 <= col_map.get("lot", -1) < len(cells) else ""
             raw_open = cells[col_map["open"]] if 0 <= col_map["open"] < len(cells) else ""
             raw_close = cells[col_map["close"]] if 0 <= col_map["close"] < len(cells) else ""
 
@@ -488,6 +491,15 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
 
             p_match = re.search(r"([\d,]+)", raw_price)
             price_val = float(p_match.group(1).replace(",", "")) if p_match else 0.0
+
+            lot_m = re.search(r"([\d,]+)", raw_lot)
+            lot_qty = int(lot_m.group(1).replace(",", "")) if lot_m else 0
+            if lot_qty > 0 and price_val > 0:
+                lot_size_str = f"{lot_qty:,} Shares (₹{int(round(lot_qty * price_val)):,})"
+            elif lot_qty > 0:
+                lot_size_str = f"{lot_qty:,} Shares"
+            else:
+                lot_size_str = ""
 
             op = re.search(r"(\d+)\s*[-/]\s*([A-Za-z]{3})", raw_open)
             cl = re.search(r"(\d+)\s*[-/]\s*([A-Za-z]{3})", raw_close)
@@ -514,6 +526,7 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
                 "est_listing": f"₹{price_val + gmp_rs:.0f} ({gmp_pct:.2f}%)" if price_val else "",
                 "subscription": subscription,
                 "ipo_size": ipo_size,
+                "lot_size": lot_size_str,
                 "source": "InvestorGain"
             }
             results.append(_recompute_ipo_status_and_closing(ipo_dict))
@@ -616,6 +629,15 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
                         else:
                             price_band_fmt = "TBA"
 
+                        lot_cell = cells[3]
+                        lot_m = re.match(r"([\d,]+)\s*shares?\s*(₹[\d,]+)?", lot_cell, re.IGNORECASE)
+                        if lot_m:
+                            lot_qty = lot_m.group(1)
+                            lot_amt = lot_m.group(2) or ""
+                            lot_size_str = f"{lot_qty} Shares ({lot_amt})" if lot_amt else f"{lot_qty} Shares"
+                        else:
+                            lot_size_str = ""
+
                         ipo_size = cells[4].strip() if "cr" in cells[4].lower() else ""
                         raw_gmp_cell = cells[5]
                         gmp_pct_m = re.search(r"([+-]?\d+(?:\.\d+)?)%", raw_gmp_cell)
@@ -642,6 +664,7 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
                             "est_listing": f"₹{price_val + gmp_rs:.0f} ({gmp_pct:.2f}%)" if price_val else "",
                             "subscription": subscription,
                             "ipo_size": ipo_size,
+                            "lot_size": lot_size_str,
                             "source": "IPOGuru"
                         }
                         mainboard_results.append(_recompute_ipo_status_and_closing(ipo_dict))
@@ -805,15 +828,21 @@ def _reconcile_ipo_lists(source_batches: List[tuple[str, List[Dict]]]) -> List[D
                     if item.get("est_listing"):
                         existing["est_listing"] = item["est_listing"]
 
-            # 4. Enrich with official subscription & issue size if missing
+            # 4. Enrich with official subscription, issue size & lot size if missing
             if not existing.get("subscription") and item.get("subscription"):
                 existing["subscription"] = item["subscription"]
             if not existing.get("ipo_size") and item.get("ipo_size"):
                 existing["ipo_size"] = item["ipo_size"]
+            if not existing.get("lot_size") and item.get("lot_size"):
+                existing["lot_size"] = item["lot_size"]
+            if existing.get("price_band") == "₹0":
+                existing["price_band"] = "TBA"
 
     reconciled = []
     for k in order:
         rec = _recompute_ipo_status_and_closing(merged[k])
+        if rec.get("price_band") == "₹0":
+            rec["price_band"] = "TBA"
         reconciled.append(rec)
     return reconciled
 

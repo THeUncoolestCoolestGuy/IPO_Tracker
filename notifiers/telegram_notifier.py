@@ -39,6 +39,26 @@ class TelegramNotifier(BaseNotifier):
         if not self.bot_token:
             return False
 
+        # Auto-split long messages at paragraph boundaries to stay within Telegram's 4096-char cap
+        if len(message) > 4000:
+            chunks, current = [], []
+            curr_len = 0
+            for block in message.split("\n\n"):
+                sep = 2 if current else 0
+                if curr_len + sep + len(block) > 3950 and current:
+                    chunks.append("\n\n".join(current))
+                    current = [block]
+                    curr_len = len(block)
+                else:
+                    current.append(block)
+                    curr_len += sep + len(block)
+            if current:
+                chunks.append("\n\n".join(current))
+            return all(
+                self.send_direct(chat_id, chunk, parse_mode=parse_mode, disable_preview=disable_preview, max_retries=max_retries, timeout=timeout)
+                for chunk in chunks
+            )
+
         api_url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
         payload = {
             "chat_id": str(chat_id).strip(),

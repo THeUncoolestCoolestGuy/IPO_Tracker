@@ -328,7 +328,7 @@ def run_all_tests() -> TestResultTracker:
         # Admin-Only Low-GMP Watchlist: Classification, Formatting & Strict Admin-Only Dispatch
         sample_mix = [
             {"name": "HighGMP Corp", "price_band": "₹500", "gmp_rs": 150.0, "gmp_percent": 30.0, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False},
-            {"name": "LowActive Corp", "price_band": "₹774 - ₹819", "gmp_rs": 30.0, "gmp_percent": 3.66, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False, "subscription": "3.73x"},
+            {"name": "LowActive Corp", "price_band": "₹774 - ₹819", "price_upper": 819.0, "gmp_rs": 30.0, "gmp_percent": 3.66, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False, "subscription": "3.73x", "lot_size": "18 Shares (₹14,742)", "ipo_size": "₹306.72 Cr"},
             {"name": "LowUpcoming Corp", "price_band": "₹0", "gmp_rs": 0.0, "gmp_percent": 0.0, "start_date": tomorrow_str, "last_filing_date": future_str, "status": "Upcoming", "closing_today": False},
             {"name": "LowClosed Corp", "price_band": "₹100", "gmp_rs": 2.0, "gmp_percent": 2.0, "start_date": "10 Aug", "last_filing_date": yesterday_str, "status": "Closed", "closing_today": False},
         ]
@@ -343,13 +343,16 @@ def run_all_tests() -> TestResultTracker:
         low_fmt_ok = (
             validate_html_tags(low_msg)
             and "[ADMIN ONLY]" in low_msg
-            and "LowActive Corp" in low_msg
-            and "LowUpcoming Corp" in low_msg
+            and "LowActive Corp IPO" in low_msg
+            and "LowUpcoming Corp IPO" in low_msg
+            and "Market Lot:" in low_msg and "18 Shares (₹14,742)" in low_msg
+            and "Issue Size:" in low_msg and "₹306.72 Cr" in low_msg
+            and "Est: ₹849" in low_msg
             and "3.73x" in low_msg
-            and "Price: TBA" in low_msg
+            and "Price Band:</b> TBA" in low_msg
             and format_admin_low_gmp_alert([], []) == ""
         )
-        tracker.record(g4, "Admin Low-GMP Alert HTML Balance & Content", low_fmt_ok)
+        tracker.record(g4, "Admin Low-GMP IPO Ji Card HTML Balance & Content", low_fmt_ok)
 
         with patch("notifiers.telegram_notifier.TelegramNotifier.send_direct", return_value=True) as mock_direct, \
              patch("tracker.dispatch_alert") as mock_broadcast:
@@ -676,10 +679,12 @@ def run_all_tests() -> TestResultTracker:
                 and mb_res[0]["gmp_rs"] == 30.0
                 and mb_res[0]["gmp_percent"] == 3.66
                 and mb_res[0]["subscription"] == "3.73x"
+                and mb_res[0]["lot_size"] == "18 Shares (₹14,742)"
+                and mb_res[0]["ipo_size"] == "₹306.72 Cr"
                 and mb_res[0]["start_date"] == "17 Dec"
                 and mb_res[0]["last_filing_date"] == "21 Dec"
             )
-            tracker.record(g8, "IPOGuru /mainboard-ipos Full Band, Sub & Year Date Parsing", mb_ok)
+            tracker.record(g8, "IPOGuru /mainboard-ipos Full Band, Lot, Sub & Year Date Parsing", mb_ok)
 
         # 4. IPOGuru Developer REST API Parsing
         mock_api_payload = {
