@@ -34,16 +34,17 @@ DISPATCH_STATE_FILE = Config.DATA_DIR / "dispatch_state.json"
 LEGACY_DISPATCH_FILE = Config.DATA_DIR / "last_dispatch.json"
 
 
-def get_classified_ipos(threshold: float = 10.0) -> Tuple[List[Dict], List[Dict]]:
+def get_classified_ipos(threshold: float = 10.0, all_ipos: Optional[List[Dict]] = None) -> Tuple[List[Dict], List[Dict]]:
     """
     Classify Mainboard IPOs into:
     1. active_ipos: currently Open or Closing Today (start_date <= today <= last_filing_date)
     2. upcoming_near_ipos: opening in the next 1-2 days (today < start_date <= today + 2 days)
-    Both exclude closed issues and require GMP % >= threshold.
+    Both exclude closed issues and require GMP % >= threshold (or closing today).
     """
     from scraper import get_all_mainboard_ipos, parse_date_str_to_date
 
-    all_ipos = get_all_mainboard_ipos()
+    if all_ipos is None:
+        all_ipos = get_all_mainboard_ipos()
     today = datetime.now().date()
     near_future = today + timedelta(days=2)
 
@@ -95,6 +96,47 @@ def get_eligible_ipos(threshold: float = 10.0) -> List[Dict]:
     """
     active, upcoming = get_classified_ipos(threshold=threshold)
     return active + upcoming
+
+
+def get_low_gmp_ipos(threshold: float = 10.0, all_ipos: Optional[List[Dict]] = None) -> Tuple[List[Dict], List[Dict]]:
+    """
+    Collect non-closed Mainboard IPOs with GMP % below `threshold` (for Admin-only visibility).
+    Returns (low_active_ipos, low_upcoming_ipos).
+    """
+    from scraper import get_all_mainboard_ipos, parse_date_str_to_date
+
+    if all_ipos is None:
+        all_ipos = get_all_mainboard_ipos()
+
+    today = datetime.now().date()
+    low_active = []
+    low_upcoming = []
+
+    for ipo in all_ipos:
+        status = ipo.get("status", "").lower()
+        if status == "closed":
+            continue
+
+        gmp_pct = ipo.get("gmp_percent", 0.0)
+        if gmp_pct >= threshold:
+            continue
+
+        last_dt = parse_date_str_to_date(ipo.get("last_filing_date", ""))
+        start_dt = parse_date_str_to_date(ipo.get("start_date", ""))
+        last_date = last_dt.date() if last_dt else None
+        start_date = start_dt.date() if start_dt else None
+
+        if last_date and last_date < today:
+            continue
+
+        if ipo.get("closing_today") or status == "open" or (start_date and last_date and start_date <= today <= last_date):
+            low_active.append(ipo)
+        elif status == "upcoming" or (start_date and today < start_date):
+            low_upcoming.append(ipo)
+
+    low_active.sort(key=lambda x: (bool(x.get("closing_today")), x.get("gmp_percent", 0.0)), reverse=True)
+    low_upcoming.sort(key=lambda x: (x.get("gmp_percent", 0.0), x.get("name", "")), reverse=True)
+    return low_active, low_upcoming
 
 
 def format_ipo_dates(ipo: Dict) -> str:
@@ -351,6 +393,95 @@ def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
     return "", False
 
 
+def format_admin_low_gmp_alert(
+    low_active: List[Dict],
+    low_upcoming: List[Dict],
+    threshold: float = 10.0
+) -> str:
+    """
+    Format private Admin-only digest listing non-closed Mainboard IPOs with GMP < threshold.
+    Strictly sent to Config.ADMIN_CHAT_ID only — never to general subscribers.
+    """
+    if not low_active and not low_upcoming:
+        return ""
+
+    today_str = datetime.now().strftime("%d %b %Y")
+    thresh_label = f"{threshold:.0f}%" if float(threshold).is_integer() else f"{threshold:.1f}%"
+    lines = [
+        f"🔒 <b>[ADMIN ONLY] LOW-GMP MAINBOARD IPOs (&lt; {thresh_label})</b> • {today_str}",
+        ""
+    ]
+
+    if low_active:
+        lines.append(f"📉 <b>OPEN / ACTIVE (&lt; {thresh_label} GMP):</b>")
+        lines.append("")
+        for ipo in low_active:
+            name = ipo["name"]
+            price = ipo.get("price_band", "TBA")
+            if price == "₹0":
+                price = "TBA"
+            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get("gmp_rs", 0.0), ipo.get("gmp_percent", 0.0))
+            sub_note = f" | Sub: {ipo['subscription']}" if ipo.get("subscription") else ""
+            closing_note = " ⚠️ <b>(CLOSES TODAY!)</b>" if ipo.get("closing_today") else ""
+            ipo_dates = format_ipo_dates(ipo)
+            lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price}{sub_note} | Date: {ipo_dates}{closing_note}")
+        lines.append("")
+
+    if low_upcoming:
+        if low_active:
+            lines.append("────────────────────────")
+        lines.append(f"🗓️ <b>UPCOMING (&lt; {thresh_label} GMP):</b>")
+        lines.append("")
+        for ipo in low_upcoming:
+            name = ipo["name"]
+            price = ipo.get("price_band", "TBA")
+            if price == "₹0":
+                price = "TBA"
+            gmp_rs, gmp_pct = _format_gmp_pair(ipo.get("gmp_rs", 0.0), ipo.get("gmp_percent", 0.0))
+            ipo_dates = format_ipo_dates(ipo)
+            lines.append(f"• <b>{name}</b>: GMP <b>{gmp_pct}</b> ({gmp_rs}) | Price: {price} | Date: {ipo_dates}")
+        lines.append("")
+
+    lines.append("────────────────────────")
+    lines.append("<i>ℹ️ Private Admin watchlist only — excluded from subscriber broadcasts. Unofficial GMP estimates.</i>")
+    return "\n".join(lines).strip()
+
+
+def send_admin_low_gmp_digest(
+    dry_run: bool = False,
+    all_ipos: Optional[List[Dict]] = None,
+    include_upcoming: bool = True,
+    dispatch_key: Optional[str] = None,
+    skip_if_already_dispatched: bool = False
+) -> Dict:
+    """
+    Send the Low-GMP (< 10%) Mainboard IPO watchlist strictly to Admin on Telegram.
+    """
+    if skip_if_already_dispatched and dispatch_key and has_dispatched_today(dispatch_key):
+        return {"status": "skipped_duplicate", "count": 0, "sent": False}
+
+    low_active, low_upcoming = get_low_gmp_ipos(threshold=10.0, all_ipos=all_ipos)
+    upcoming_part = low_upcoming if include_upcoming else []
+    total = len(low_active) + len(upcoming_part)
+
+    if total == 0:
+        return {"status": "empty", "count": 0, "sent": False}
+
+    msg = format_admin_low_gmp_alert(low_active, upcoming_part, threshold=10.0)
+    if dry_run:
+        print("\n--- [DRY-RUN] ADMIN-ONLY LOW-GMP WATCHLIST PREVIEW ---")
+        print(msg)
+        print("--------------------------------------------------------\n")
+        return {"status": "dry_run", "count": total, "message": msg, "sent": False}
+
+    from notifiers.telegram_notifier import TelegramNotifier
+    admin_id = Config.ADMIN_CHAT_ID
+    ok = TelegramNotifier().send_direct(admin_id, msg)
+    if ok and dispatch_key:
+        _record_dispatch(dispatch_key)
+    return {"status": "sent" if ok else "failed", "count": total, "message": msg, "sent": ok}
+
+
 def _record_dispatch(dispatch_type: str):
     """Record the date of the successful dispatch in dispatch_state.json to prevent duplicate alerts."""
     try:
@@ -413,7 +544,8 @@ def run_morning_check(dry_run: bool = False, skip_if_already_dispatched: bool = 
     except Exception as e:
         logger.error(f"Error checking allotments in morning check: {e}")
 
-    active_ipos, upcoming_ipos = get_classified_ipos(threshold=10.0)
+    all_ipos = get_all_mainboard_ipos()
+    active_ipos, upcoming_ipos = get_classified_ipos(threshold=10.0, all_ipos=all_ipos)
     total_qualifying = len(active_ipos) + len(upcoming_ipos)
 
     message = format_morning_alert(active_ipos, upcoming_ipos)
@@ -422,16 +554,35 @@ def run_morning_check(dry_run: bool = False, skip_if_already_dispatched: bool = 
         print("\n--- [DRY-RUN] MORNING ALERT PREVIEW ---")
         print(message)
         print("---------------------------------------\n")
-        return {"status": "dry_run", "count": total_qualifying, "message": message}
+        admin_low_res = send_admin_low_gmp_digest(
+            dry_run=True,
+            all_ipos=all_ipos,
+            include_upcoming=True
+        )
+        return {
+            "status": "dry_run",
+            "count": total_qualifying,
+            "message": message,
+            "admin_low_gmp": admin_low_res
+        }
 
     dispatch_results = dispatch_alert(message)
     _record_dispatch("morning")
+
+    admin_low_res = send_admin_low_gmp_digest(
+        dry_run=False,
+        all_ipos=all_ipos,
+        include_upcoming=True,
+        dispatch_key="admin_low_gmp_morning",
+        skip_if_already_dispatched=skip_if_already_dispatched
+    )
 
     return {
         "status": "dispatched",
         "count": total_qualifying,
         "message": message,
-        "results": dispatch_results
+        "results": dispatch_results,
+        "admin_low_gmp": admin_low_res
     }
 
 
@@ -459,21 +610,30 @@ def run_reminder_check(dry_run: bool = False, skip_if_already_dispatched: bool =
     except Exception as e:
         logger.error(f"Error checking allotments in reminder check: {e}")
 
-    active_ipos, _ = get_classified_ipos(threshold=10.0)
+    all_ipos = get_all_mainboard_ipos()
+    active_ipos, _ = get_classified_ipos(threshold=10.0, all_ipos=all_ipos)
+
+    admin_low_res = send_admin_low_gmp_digest(
+        dry_run=dry_run,
+        all_ipos=all_ipos,
+        include_upcoming=False,
+        dispatch_key="admin_low_gmp_reminder",
+        skip_if_already_dispatched=skip_if_already_dispatched
+    )
 
     if not active_ipos:
         logger.info("No active Mainboard IPOs for 12:30 PM reminder.")
-        return {"status": "no_reminder_needed", "count": 0, "message": None}
+        return {"status": "no_reminder_needed", "count": 0, "message": None, "admin_low_gmp": admin_low_res}
 
     message, has_urgent = format_reminder_alert(active_ipos)
     if not message:
-        return {"status": "no_reminder_needed", "count": 0, "message": None}
+        return {"status": "no_reminder_needed", "count": 0, "message": None, "admin_low_gmp": admin_low_res}
 
     if dry_run:
         print("\n--- [DRY-RUN] 12:30 PM REMINDER PREVIEW ---")
         print(message)
         print("------------------------------------------\n")
-        return {"status": "dry_run", "count": len(active_ipos), "message": message}
+        return {"status": "dry_run", "count": len(active_ipos), "message": message, "admin_low_gmp": admin_low_res}
 
     dispatch_results = dispatch_alert(message)
     _record_dispatch("reminder")
@@ -482,7 +642,8 @@ def run_reminder_check(dry_run: bool = False, skip_if_already_dispatched: bool =
         "status": "dispatched",
         "count": len(active_ipos),
         "message": message,
-        "results": dispatch_results
+        "results": dispatch_results,
+        "admin_low_gmp": admin_low_res
     }
 
 

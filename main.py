@@ -165,15 +165,17 @@ def main():
         print(f"Completed with status: {res['status']} (New today: {res.get('new_today', 0)})")
 
     elif args.send_admin:
-        print("▶ Sending IPO Alert privately to Admin only...")
-        from tracker import get_classified_ipos, format_morning_alert
+        print("▶ Sending IPO Alert & Private Low-GMP List to Admin only...")
+        from tracker import get_classified_ipos, format_morning_alert, send_admin_low_gmp_digest
         from notifiers.telegram_notifier import TelegramNotifier
-        active_ipos, upcoming_ipos = get_classified_ipos(threshold=10.0)
+        all_ipos = get_all_mainboard_ipos()
+        active_ipos, upcoming_ipos = get_classified_ipos(threshold=10.0, all_ipos=all_ipos)
         msg = format_morning_alert(active_ipos, upcoming_ipos)
         if args.dry_run:
             print("\n--- [DRY-RUN] ADMIN ALERT PREVIEW ---")
             print(msg)
             print("-------------------------------------\n")
+            send_admin_low_gmp_digest(dry_run=True, all_ipos=all_ipos, include_upcoming=True)
         else:
             notifier = TelegramNotifier()
             admin_id = Config.ADMIN_CHAT_ID
@@ -182,6 +184,8 @@ def main():
                 print(f"✅ Alert successfully sent to Admin ({admin_id}) on Telegram!")
             else:
                 print(f"❌ Failed to send alert to Admin ({admin_id}). Check logs.")
+            low_res = send_admin_low_gmp_digest(dry_run=False, all_ipos=all_ipos, include_upcoming=True)
+            print(f"🔒 Admin-only Low-GMP Watchlist: status={low_res.get('status')} (count={low_res.get('count', 0)})")
 
     elif args.run_tests:
         print("▶ Executing Comprehensive IPO Tracker Test Suite...")

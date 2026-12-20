@@ -57,7 +57,10 @@ from tracker import (
     format_ipo_dates,
     format_morning_alert,
     format_reminder_alert,
+    format_admin_low_gmp_alert,
     get_classified_ipos,
+    get_low_gmp_ipos,
+    send_admin_low_gmp_digest,
     has_dispatched_today,
     _record_dispatch,
     BROKER_APP_LINKS,
@@ -192,6 +195,7 @@ def run_all_tests() -> TestResultTracker:
         tracker.record(g2, "Range: Word 'to' ('10 to 15 Sept')", _parse_dates("10 to 15 Sept") == ("10 Sept", "15 Sept"))
         tracker.record(g2, "Range: Month First ('Oct 15 - 19')", _parse_dates("Oct 15 - 19") == ("15 Oct", "19 Oct"))
         tracker.record(g2, "Range: Month First Dual ('Oct 15 - Oct 19')", _parse_dates("Oct 15 - Oct 19") == ("15 Oct", "19 Oct"))
+        tracker.record(g2, "Range: With Year ('17 Dec – 21 Dec 2026')", _parse_dates("17 Dec – 21 Dec 2026") == ("17 Dec", "21 Dec"))
         tracker.record(g2, "Single Day: Day First ('16 Oct')", _parse_dates("16 Oct") == ("16 Oct", "16 Oct"))
         tracker.record(g2, "Single Day: Month First ('Oct 16')", _parse_dates("Oct 16") == ("16 Oct", "16 Oct"))
         tracker.record(g2, "Placeholder: 'TBA'", _parse_dates("TBA") == ("TBA", "TBA"))
@@ -320,6 +324,43 @@ def run_all_tests() -> TestResultTracker:
             {"name": "Zero GMP Corp", "price_band": "₹114", "gmp_rs": 0.0, "gmp_percent": 0.0, "start_date": "1 Dec", "last_filing_date": "5 Dec", "status": "Open", "closing_today": True, "subscription": "2.35x"}
         ])
         tracker.record(g4, "Reminder Alert: No Fire Icon on 0% GMP & Shows Sub", "🔥" not in low_closing_rem and "2.35x" in low_closing_rem and "unofficial grey-market" in low_closing_rem)
+
+        # Admin-Only Low-GMP Watchlist: Classification, Formatting & Strict Admin-Only Dispatch
+        sample_mix = [
+            {"name": "HighGMP Corp", "price_band": "₹500", "gmp_rs": 150.0, "gmp_percent": 30.0, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False},
+            {"name": "LowActive Corp", "price_band": "₹774 - ₹819", "gmp_rs": 30.0, "gmp_percent": 3.66, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False, "subscription": "3.73x"},
+            {"name": "LowUpcoming Corp", "price_band": "₹0", "gmp_rs": 0.0, "gmp_percent": 0.0, "start_date": tomorrow_str, "last_filing_date": future_str, "status": "Upcoming", "closing_today": False},
+            {"name": "LowClosed Corp", "price_band": "₹100", "gmp_rs": 2.0, "gmp_percent": 2.0, "start_date": "10 Aug", "last_filing_date": yesterday_str, "status": "Closed", "closing_today": False},
+        ]
+        l_active, l_upcoming = get_low_gmp_ipos(threshold=10.0, all_ipos=sample_mix)
+        low_filter_ok = (
+            len(l_active) == 1 and l_active[0]["name"] == "LowActive Corp"
+            and len(l_upcoming) == 1 and l_upcoming[0]["name"] == "LowUpcoming Corp"
+        )
+        tracker.record(g4, "Admin Low-GMP Filter Excludes High-GMP & Closed", low_filter_ok)
+
+        low_msg = format_admin_low_gmp_alert(l_active, l_upcoming, threshold=10.0)
+        low_fmt_ok = (
+            validate_html_tags(low_msg)
+            and "[ADMIN ONLY]" in low_msg
+            and "LowActive Corp" in low_msg
+            and "LowUpcoming Corp" in low_msg
+            and "3.73x" in low_msg
+            and "Price: TBA" in low_msg
+            and format_admin_low_gmp_alert([], []) == ""
+        )
+        tracker.record(g4, "Admin Low-GMP Alert HTML Balance & Content", low_fmt_ok)
+
+        with patch("notifiers.telegram_notifier.TelegramNotifier.send_direct", return_value=True) as mock_direct, \
+             patch("tracker.dispatch_alert") as mock_broadcast:
+            d_res = send_admin_low_gmp_digest(dry_run=False, all_ipos=sample_mix, include_upcoming=True)
+            only_admin_sent = (
+                d_res.get("sent") is True
+                and mock_broadcast.call_count == 0
+                and mock_direct.call_count == 1
+                and str(mock_direct.call_args[0][0]) == str(Config.ADMIN_CHAT_ID)
+            )
+            tracker.record(g4, "Admin Low-GMP Sent Strictly to Admin Only (Zero Broadcast)", only_admin_sent)
 
         # Broker links
         broker_urls_valid = all(url.startswith("https://") for url in BROKER_APP_LINKS.values())
@@ -487,6 +528,28 @@ def run_all_tests() -> TestResultTracker:
             )
             tracker.record(g8, "IPOWatch 9-Col Drift ('LAST UPDATED' Preserves Dates & Excludes SME)", iw9_ok)
 
+        # IPOWatch 6-Col Schema Drift (GMP removed): Price Band must NOT leak into GMP, InvIT excluded
+        mock_ipowatch_6col = """
+        <table>
+          <tr><th>IPO NAME</th><th>PRICE BAND</th><th>DATE</th><th>TYPE</th><th>STATUS</th><th>LAST UPDATED</th></tr>
+          <tr><td>Hotel Polo Towers</td><td>₹268</td><td>17 Dec - 21 Dec</td><td>Mainboard</td><td>Open</td><td>17 Dec 2026</td></tr>
+          <tr><td>NDR InvIT Trust</td><td>₹145</td><td>18 Dec - 22 Dec</td><td>Mainboard</td><td>Open</td><td>17 Dec 2026</td></tr>
+        </table>
+        """
+        mock_resp_iw6 = MagicMock()
+        mock_resp_iw6.status_code = 200
+        mock_resp_iw6.text = mock_ipowatch_6col
+        with patch("requests.get", return_value=mock_resp_iw6):
+            iw6_res = fetch_mainboard_ipos_ipowatch()
+            iw6_ok = (
+                len(iw6_res) == 1
+                and iw6_res[0]["name"] == "Hotel Polo Towers"
+                and iw6_res[0]["price_upper"] == 268.0
+                and iw6_res[0]["gmp_rs"] == 0.0
+                and iw6_res[0]["gmp_percent"] == 0.0
+            )
+            tracker.record(g8, "IPOWatch 6-Col GMP-Removed Drift (No Fake 100% GMP, Excludes InvIT)", iw6_ok)
+
         # 2. InvestorGain Parsing: SME/SMEU/SMEO Exclusion, Repeat Header Skip, Sub & Negative GMP
         mock_ig_html = """
         <table>
@@ -555,6 +618,29 @@ def run_all_tests() -> TestResultTracker:
             )
             tracker.record(g8, "InvestorGain SMEU/SMEO Exclusion, Repeat Header Skip, Sub & Neg GMP", ig_pass)
 
+        # InvestorGain 12-Col Schema Drift (GMP removed): Price & Dates stay aligned via headers
+        mock_ig_12col = """
+        <table>
+          <tr><th>Name</th><th>Rating</th><th>Sub</th><th>Price (₹)</th><th>IPO Size</th><th>Lot</th><th>Open</th><th>Close</th><th>BoA Dt</th><th>Listing</th><th>Updated-On</th><th>Anchor</th></tr>
+          <tr><td>Carlsberg India IPOO</td><td>★★★★</td><td>2.32x</td><td>425</td><td>₹3672.80 Cr</td><td>35</td><td>17-Dec</td><td>21-Dec</td><td>22-Dec</td><td>24-Dec</td><td>20-Dec</td><td>A</td></tr>
+          <tr><td>NDR InvIT Trust InvIT IPOO</td><td>-</td><td>0.01x</td><td>145</td><td>₹750.00 Cr</td><td>103</td><td>18-Dec</td><td>22-Dec</td><td>28-Dec</td><td>31-Dec</td><td>20-Dec</td><td>-</td></tr>
+        </table>
+        """
+        mock_resp_ig12 = MagicMock()
+        mock_resp_ig12.status_code = 200
+        mock_resp_ig12.text = mock_ig_12col
+        with patch("requests.get", return_value=mock_resp_ig12):
+            ig12_res = fetch_mainboard_ipos_investorgain()
+            ig12_ok = (
+                len(ig12_res) == 1
+                and ig12_res[0]["name"] == "Carlsberg India"
+                and ig12_res[0]["price_upper"] == 425.0
+                and ig12_res[0]["subscription"] == "2.32x"
+                and ig12_res[0]["start_date"] == "17 Dec"
+                and ig12_res[0]["last_filing_date"] == "21 Dec"
+            )
+            tracker.record(g8, "InvestorGain 12-Col Header Mapping (No IPO-Size/BoA Column Shift)", ig12_ok)
+
         # 3. IPOGuru HTML Scraping & SME Exclusion
         mock_guru_html = """
         <table>
@@ -570,6 +656,30 @@ def run_all_tests() -> TestResultTracker:
             guru_results = fetch_mainboard_ipos_ipoguru()
             guru_pass = len(guru_results) == 1 and guru_results[0]["name"] == "Tonbo Imaging India" and guru_results[0]["gmp_percent"] == 74.29
             tracker.record(g8, "IPOGuru Live HTML Parsing & SME Exclusion", guru_pass)
+
+        # IPOGuru /mainboard-ipos 7-Col Table (Full Price Band, GMP, Live Sub & Year Dates)
+        mock_guru_mb_html = """
+        <table>
+          <tr><th>IPO</th><th>Dates</th><th>Price band</th><th>Lot size</th><th>Issue size</th><th>GMP</th><th>Subscribed</th></tr>
+          <tr><td>APPL Containers IPO Open now BSE, NSE Capital Goods</td><td>17 Dec – 21 Dec 2026</td><td>₹774 – 819</td><td>18 shares ₹14,742</td><td>₹306.72 Cr</td><td>₹30 +3.66%</td><td>3.73x</td></tr>
+        </table>
+        """
+        mock_guru_mb_resp = MagicMock()
+        mock_guru_mb_resp.status_code = 200
+        mock_guru_mb_resp.text = mock_guru_mb_html
+        with patch("requests.get", return_value=mock_guru_mb_resp), patch("scraper.Config.IPOGURU_API_KEY", ""):
+            mb_res = fetch_mainboard_ipos_ipoguru()
+            mb_ok = (
+                len(mb_res) == 1
+                and mb_res[0]["name"] == "APPL Containers"
+                and mb_res[0]["price_band"] == "₹774 - ₹819"
+                and mb_res[0]["gmp_rs"] == 30.0
+                and mb_res[0]["gmp_percent"] == 3.66
+                and mb_res[0]["subscription"] == "3.73x"
+                and mb_res[0]["start_date"] == "17 Dec"
+                and mb_res[0]["last_filing_date"] == "21 Dec"
+            )
+            tracker.record(g8, "IPOGuru /mainboard-ipos Full Band, Sub & Year Date Parsing", mb_ok)
 
         # 4. IPOGuru Developer REST API Parsing
         mock_api_payload = {
