@@ -47,6 +47,7 @@ from scraper import (
     _recompute_ipo_status_and_closing,
     _canonical_ipo_key,
     _reconcile_ipo_lists,
+    is_sme_or_excluded_ipo,
     fetch_mainboard_ipos_ipowatch,
     fetch_mainboard_ipos_investorgain,
     fetch_mainboard_ipos_ipoguru,
@@ -775,6 +776,32 @@ def run_all_tests() -> TestResultTracker:
             tracker.record(g8, "Low-GMP Closing-Today Retained (<10%)", "Zetwerk" in c_names and "Tonbo Imaging" in c_names)
             tracker.record(g8, "Low-GMP Non-Closing Excluded", "Subdued Non-Closing" not in c_names and "Subdued Non-Closing" not in [x["name"] for x in c_upcoming])
             tracker.record(g8, "Active IPOs Sorted Descending by GMP %", c_active[0]["gmp_percent"] >= c_active[1]["gmp_percent"])
+
+        # 8. Strict Mainboard-Only / Anti-SME Multi-Layer Guard (Keywords, Board Type & Lot Cap >= ₹40k)
+        sme_guard_ok = (
+            is_sme_or_excluded_ipo("Harit Industries NSE SMEO") is True
+            and is_sme_or_excluded_ipo("Hidden SME Corp", issue_type="NSE Emerge") is True
+            and is_sme_or_excluded_ipo("Unlabeled SME Corp", lot_size="1,200 Shares (₹1,44,000)", price_upper=120.0) is True
+            and is_sme_or_excluded_ipo("Unlabeled ShareCount SME", lot_size="1,600 Shares", price_upper=84.0) is True
+            and is_sme_or_excluded_ipo("NDR InvIT Trust InvIT") is True
+            and is_sme_or_excluded_ipo("APPL Containers", issue_type="Mainboard", lot_size="18 Shares (₹14,742)", price_upper=819.0) is False
+        )
+        tracker.record(g8, "Strict Anti-SME Guard (Keywords, Type & SEBI Lot Cap >= ₹40k)", sme_guard_ok)
+
+        mixed_board_input = [
+            {"name": "Real Mainboard Corp", "type": "Mainboard", "gmp_percent": 25.0, "start_date": today_str, "last_filing_date": future_str, "closing_today": False, "status": "Open", "lot_size": "27 Shares (₹14,553)"},
+            {"name": "Hidden SME Alert", "type": "Mainboard", "gmp_percent": 30.0, "start_date": today_str, "last_filing_date": future_str, "closing_today": False, "status": "Open", "lot_size": "1,200 Shares (₹1,44,000)"},
+            {"name": "LowGMP Mainboard Corp", "type": "Mainboard", "gmp_percent": 2.0, "start_date": today_str, "last_filing_date": future_str, "closing_today": False, "status": "Open", "lot_size": "55 Shares (₹14,740)"},
+            {"name": "LowGMP SME Leak", "type": "NSE Emerge", "gmp_percent": 3.0, "start_date": today_str, "last_filing_date": future_str, "closing_today": False, "status": "Open"},
+        ]
+        mb_active, _ = get_classified_ipos(threshold=10.0, all_ipos=mixed_board_input)
+        mb_low_active, _ = get_low_gmp_ipos(threshold=10.0, all_ipos=mixed_board_input)
+        tracker.record(
+            g8,
+            "Tracker & Admin Low-GMP Enforce Strictly Mainboard Only",
+            [x["name"] for x in mb_active] == ["Real Mainboard Corp"]
+            and [x["name"] for x in mb_low_active] == ["LowGMP Mainboard Corp"]
+        )
         tracker.group_times[g8] = time.time() - t_start
 
         # ---------------------------------------------------------

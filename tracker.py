@@ -42,7 +42,7 @@ def get_classified_ipos(threshold: float = 10.0, all_ipos: Optional[List[Dict]] 
     2. upcoming_near_ipos: opening in the next 1-2 days (today < start_date <= today + 2 days)
     Both exclude closed issues and require GMP % >= threshold (or closing today).
     """
-    from scraper import get_all_mainboard_ipos, parse_date_str_to_date
+    from scraper import get_all_mainboard_ipos, parse_date_str_to_date, is_sme_or_excluded_ipo
 
     if all_ipos is None:
         all_ipos = get_all_mainboard_ipos()
@@ -53,6 +53,13 @@ def get_classified_ipos(threshold: float = 10.0, all_ipos: Optional[List[Dict]] 
     upcoming_near_ipos = []
 
     for ipo in all_ipos:
+        if is_sme_or_excluded_ipo(
+            ipo.get("name", ""),
+            issue_type=ipo.get("type", ""),
+            lot_size=ipo.get("lot_size", ""),
+            price_upper=float(ipo.get("price_upper") or 0.0),
+        ):
+            continue
         status = ipo.get("status", "").lower()
         if status == "closed":
             continue
@@ -104,7 +111,7 @@ def get_low_gmp_ipos(threshold: float = 10.0, all_ipos: Optional[List[Dict]] = N
     Collect non-closed Mainboard IPOs with GMP % below `threshold` (for Admin-only visibility).
     Returns (low_active_ipos, low_upcoming_ipos).
     """
-    from scraper import get_all_mainboard_ipos, parse_date_str_to_date
+    from scraper import get_all_mainboard_ipos, parse_date_str_to_date, is_sme_or_excluded_ipo
 
     if all_ipos is None:
         all_ipos = get_all_mainboard_ipos()
@@ -114,6 +121,13 @@ def get_low_gmp_ipos(threshold: float = 10.0, all_ipos: Optional[List[Dict]] = N
     low_upcoming = []
 
     for ipo in all_ipos:
+        if is_sme_or_excluded_ipo(
+            ipo.get("name", ""),
+            issue_type=ipo.get("type", ""),
+            lot_size=ipo.get("lot_size", ""),
+            price_upper=float(ipo.get("price_upper") or 0.0),
+        ):
+            continue
         status = ipo.get("status", "").lower()
         if status == "closed":
             continue

@@ -117,7 +117,7 @@ def is_debt_or_excluded_issue(name: str) -> bool:
     upper = name.upper()
     if re.search(r"\b(NCD|NCDS|BOND|BONDS|DEBENTURE|DEBENTURES|TRANCHE|RIGHTS ISSUE|REIT|INVIT)\b", upper):
         return True
-    if re.search(r"\b(SME|SME IPO|SME-IPO)\b", upper):
+    if re.search(r"\b(SME|SME IPO|SME-IPO|EMERGE|NSE EMERGE|BSE SME)\b", upper):
         return True
     return False
 

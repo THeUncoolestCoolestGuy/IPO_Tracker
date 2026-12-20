@@ -112,6 +112,51 @@ def parse_date_str_to_date(d_str: str) -> Optional[datetime]:
         return None
 
 
+def is_sme_or_excluded_ipo(
+    name: str,
+    issue_type: str = "",
+    lot_size: str = "",
+    price_upper: float = 0.0
+) -> bool:
+    """
+    Strictly enforce Mainboard equity IPOs only.
+    Excludes SME / NSE Emerge / BSE SME (even when glued to InvestorGain badges like SMEU/SMEO),
+    InvIT / REIT / NCD / Bonds, and any issue whose minimum lot value >= ₹40,000
+    (SEBI mandates Mainboard retail lot ~₹14,000–₹15,000 vs SME >= ₹1,00,000+).
+    """
+    combined = f"{name or ''} {issue_type or ''}"
+    if re.search(
+        r"(?:^|\s)(?:(?:bse|nse)\s+)?sme|emerge|\b(?:sme|invit|reit|ncd|ncds|bond|bonds|debenture|debentures|tranche|rights\s+issue)\b",
+        combined,
+        re.IGNORECASE,
+    ):
+        return True
+
+    clean_type = (issue_type or "").strip().lower()
+    if clean_type and "mainboard" not in clean_type:
+        return True
+
+    if lot_size:
+        amt_m = re.search(r"₹\s*([\d,]+)", lot_size)
+        if amt_m:
+            try:
+                if float(amt_m.group(1).replace(",", "")) >= 40000:
+                    return True
+            except ValueError:
+                pass
+        elif price_upper and price_upper > 0:
+            qty_m = re.search(r"([\d,]+)\s*shares?", lot_size, re.IGNORECASE)
+            if qty_m:
+                try:
+                    qty = float(qty_m.group(1).replace(",", ""))
+                    if qty * price_upper >= 40000:
+                        return True
+                except ValueError:
+                    pass
+
+    return False
+
+
 def _clean_company_name_and_status(raw_name: str) -> tuple[str, str]:
     """
     Extract embedded status from IPOWatch company name and clean trailing indicators.
@@ -314,11 +359,8 @@ def fetch_mainboard_ipos_ipowatch() -> List[Dict]:
             continue
 
         # Filter out SME / NSE Emerge / BSE SME / InvIT / REIT rows using TYPE column or name
-        if 0 <= col_map["type"] < len(cells):
-            issue_type = cells[col_map["type"]].strip().lower()
-            if issue_type and ("sme" in issue_type or "emerge" in issue_type or "mainboard" not in issue_type):
-                continue
-        if re.search(r"\b(?:sme|nse\s+emerge|bse\s+sme|invit|reit|ncd|bond)\b", raw_company_cell, re.IGNORECASE):
+        issue_type = cells[col_map["type"]].strip() if 0 <= col_map["type"] < len(cells) else ""
+        if is_sme_or_excluded_ipo(raw_company_cell, issue_type=issue_type):
             continue
 
         # Clean name and extract embedded status (e.g. '(C)', 'Open', 'Upcoming')
@@ -467,7 +509,7 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
             raw_name = cells[col_map["name"]].strip() if 0 <= col_map["name"] < len(cells) else ""
             if not raw_name or raw_name.lower() in ("h1", "h2", "name", "ipo name", "company"):
                 continue
-            if re.search(r"(?:^|\s)(?:(?:bse|nse)\s+)?sme|emerge|\b(?:invit|reit|ncd|bond)\b", raw_name, re.IGNORECASE):
+            if is_sme_or_excluded_ipo(raw_name):
                 continue  # Filter out SME / NSE Emerge / InvIT / REIT issues (including SMEU/SMEO/SMEC badges)
 
             clean_name = re.sub(r"\s*(?:BSE|NSE)?\s*SME.*$", "", raw_name, flags=re.IGNORECASE)
@@ -510,6 +552,9 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
             sub_match = re.search(r"(\d+(?:\.\d+)?x)", raw_sub, re.IGNORECASE)
             subscription = sub_match.group(1) if sub_match else ""
             ipo_size = raw_size.strip() if "cr" in raw_size.lower() else ""
+
+            if is_sme_or_excluded_ipo(clean_name, lot_size=lot_size_str, price_upper=price_val):
+                continue
 
             ipo_dict = {
                 "name": clean_name,
@@ -649,6 +694,9 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
                         sub_m = re.search(r"(\d+(?:\.\d+)?x)", sub_cell, re.IGNORECASE)
                         subscription = sub_m.group(1) if sub_m else ""
 
+                        if is_sme_or_excluded_ipo(clean_name, lot_size=lot_size_str, price_upper=price_val):
+                            continue
+
                         ipo_dict = {
                             "name": clean_name,
                             "type": "Mainboard",
@@ -722,6 +770,9 @@ def fetch_mainboard_ipos_ipoguru() -> List[Dict]:
                 gmp_pct = round((gmp_rs / price_val) * 100, 2)
             date_range = f"{start_date} - {last_filing_date}" if start_date != "TBA" else "TBA"
 
+            if is_sme_or_excluded_ipo(clean_name, price_upper=price_val):
+                continue
+
             ipo_dict = {
                 "name": clean_name,
                 "type": "Mainboard",
@@ -779,8 +830,13 @@ def _reconcile_ipo_lists(source_batches: List[tuple[str, List[Dict]]]) -> List[D
             name = item.get("name", "").strip()
             if not name:
                 continue
-            # Defense-in-depth Mainboard filter (excludes SME, NSE Emerge, InvIT, REIT, NCD)
-            if re.search(r"\b(?:sme|nse\s+emerge|bse\s+sme|invit|reit|ncd|bond)\b", f"{name} {item.get('type', '')}", re.IGNORECASE):
+            # Defense-in-depth Mainboard filter (excludes SME, NSE Emerge, InvIT, REIT, NCD & SME lot sizes)
+            if is_sme_or_excluded_ipo(
+                name,
+                issue_type=item.get("type", ""),
+                lot_size=item.get("lot_size", ""),
+                price_upper=float(item.get("price_upper") or 0.0),
+            ):
                 continue
 
             key = _canonical_ipo_key(name)
@@ -906,7 +962,17 @@ def get_all_mainboard_ipos() -> List[Dict]:
             cached_ipos = cached.get("data", []) if isinstance(cached, dict) else (cached if isinstance(cached, list) else [])
             if cached_ipos:
                 logger.info(f"Using cached IPO data ({len(cached_ipos)} items) as fallback with dynamic date recomputation.")
-                return [_recompute_ipo_status_and_closing(dict(item)) for item in cached_ipos]
+                filtered_cache = []
+                for item in cached_ipos:
+                    rec = _recompute_ipo_status_and_closing(dict(item))
+                    if not is_sme_or_excluded_ipo(
+                        rec.get("name", ""),
+                        issue_type=rec.get("type", ""),
+                        lot_size=rec.get("lot_size", ""),
+                        price_upper=float(rec.get("price_upper") or 0.0),
+                    ):
+                        filtered_cache.append(rec)
+                return filtered_cache
 
         except Exception as e:
             logger.error(f"Error loading cached mainboard IPOs: {e}")
