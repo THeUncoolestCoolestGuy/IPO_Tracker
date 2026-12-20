@@ -46,9 +46,15 @@ def get_configured_notifiers() -> List[BaseNotifier]:
     return notifiers
 
 
-def dispatch_alert(message: str, recipients: List[str] = None) -> List[Dict[str, Any]]:
+def dispatch_alert(
+    message: str,
+    recipients: List[str] = None,
+    image_paths: List[Any] = None,
+    caption: str = ""
+) -> List[Dict[str, Any]]:
     """
-    Send formatted alert message across all configured notification channels.
+    Send formatted alert message (and optional rendered PNG card images for Telegram)
+    across all configured notification channels.
     """
     targets = recipients or Config.PHONE_NUMBERS
     notifiers = get_configured_notifiers()
@@ -56,7 +62,10 @@ def dispatch_alert(message: str, recipients: List[str] = None) -> List[Dict[str,
 
     for notifier in notifiers:
         try:
-            res = notifier.send(targets, message)
+            if image_paths and notifier.name == "telegram" and hasattr(notifier, "send_photos"):
+                res = notifier.send_photos(targets, image_paths, caption=caption, fallback_text=message)
+            else:
+                res = notifier.send(targets, message)
             results.append(res)
         except Exception as e:
             logger.error(f"Error dispatching via {notifier.name}: {e}")

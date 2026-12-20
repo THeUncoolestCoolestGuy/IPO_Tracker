@@ -165,23 +165,48 @@ def main():
         print(f"Completed with status: {res['status']} (New today: {res.get('new_today', 0)})")
 
     elif args.send_admin:
-        print("▶ Sending IPO Alert & Private Low-GMP List to Admin only...")
-        from tracker import get_classified_ipos, format_morning_alert, send_admin_low_gmp_digest
+        print("▶ Sending IPO Ji Card Images & Private Low-GMP Watchlist to Admin only...")
+        from datetime import datetime
+        from tracker import get_classified_ipos, format_morning_alert, send_admin_low_gmp_digest, _format_photo_caption
+        from ui_renderer import render_ipo_cards_images
         from notifiers.telegram_notifier import TelegramNotifier
         all_ipos = get_all_mainboard_ipos()
         active_ipos, upcoming_ipos = get_classified_ipos(threshold=10.0, all_ipos=all_ipos)
         msg = format_morning_alert(active_ipos, upcoming_ipos)
+        card_items = active_ipos + upcoming_ipos
+        today_disp = datetime.now().strftime("%d %b %Y")
+        img_paths = render_ipo_cards_images(
+            card_items,
+            title="Mainboard IPOs",
+            subtitle=f"NSE / BSE Mainboard  •  {today_disp}",
+            badge_text=f"{len(active_ipos)} Live" if active_ipos else f"{len(upcoming_ipos)} Upcoming",
+            filename_prefix="admin_preview",
+        ) if card_items else []
+        caption = _format_photo_caption(
+            f"🔔 <b>MAINBOARD IPO ALERT</b> • {today_disp} ({len(active_ipos)} Live, {len(upcoming_ipos)} Upcoming)"
+        )
         if args.dry_run:
             print("\n--- [DRY-RUN] ADMIN ALERT PREVIEW ---")
             print(msg)
+            if img_paths:
+                print(f"[PNG Cards Generated]: {[str(p) for p in img_paths]}")
             print("-------------------------------------\n")
             send_admin_low_gmp_digest(dry_run=True, all_ipos=all_ipos, include_upcoming=True)
         else:
             notifier = TelegramNotifier()
             admin_id = Config.ADMIN_CHAT_ID
-            ok = notifier.send_direct(admin_id, msg)
+            ok = False
+            if img_paths:
+                ok = True
+                for i, p in enumerate(img_paths):
+                    cap = caption if (i == len(img_paths) - 1) else ""
+                    if not notifier.send_direct_photo(admin_id, p, caption=cap, parse_mode="HTML"):
+                        ok = False
+                        break
+            if not ok:
+                ok = notifier.send_direct(admin_id, msg)
             if ok:
-                print(f"✅ Alert successfully sent to Admin ({admin_id}) on Telegram!")
+                print(f"✅ IPO Card Image/Alert successfully sent to Admin ({admin_id}) on Telegram!")
             else:
                 print(f"❌ Failed to send alert to Admin ({admin_id}). Check logs.")
             low_res = send_admin_low_gmp_digest(dry_run=False, all_ipos=all_ipos, include_upcoming=True)

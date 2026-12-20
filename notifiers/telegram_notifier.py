@@ -156,3 +156,129 @@ class TelegramNotifier(BaseNotifier):
             "failed": failed,
             "error": None if len(delivered) > 0 else "All dispatches failed"
         }
+
+    def send_direct_photo(
+        self,
+        chat_id: str,
+        photo_path: Any,
+        caption: str = "",
+        parse_mode: Optional[str] = "HTML",
+        max_retries: int = 3,
+        timeout: int = 60
+    ) -> bool:
+        """
+        Send an image file directly to a Telegram chat ID via sendPhoto.
+        Truncates captions safely to Telegram's 1024-char cap and falls back cleanly on parse errors.
+        """
+        if not self.bot_token:
+            return False
+
+        from pathlib import Path
+        p = Path(photo_path)
+        if not p.exists():
+            logger.warning(f"Photo path does not exist: {photo_path}")
+            return False
+
+        api_url = f"https://api.telegram.org/bot{self.bot_token}/sendPhoto"
+        safe_caption = caption[:1020] if caption else ""
+        payload: Dict[str, Any] = {"chat_id": str(chat_id).strip()}
+        if safe_caption:
+            payload["caption"] = safe_caption
+            if parse_mode:
+                payload["parse_mode"] = parse_mode
+
+        for attempt in range(1, max_retries + 1):
+            try:
+                with open(p, "rb") as img_f:
+                    res = requests.post(api_url, data=payload, files={"photo": img_f}, timeout=timeout)
+                data = res.json()
+                if data.get("ok"):
+                    return True
+
+                error_code = data.get("error_code")
+                desc = data.get("description", "")
+
+                if error_code == 400 and "can't parse" in desc.lower() and "parse_mode" in payload:
+                    logger.warning(f"Telegram caption parse error for {chat_id}: {desc}. Retrying caption as plain text.")
+                    payload.pop("parse_mode", None)
+                    continue
+
+                if error_code in (400, 403):
+                    logger.warning(f"Telegram sendPhoto permanent failure for {chat_id} (code {error_code}): {desc}")
+                    if error_code == 403:
+                        try:
+                            from subscriber_manager import deactivate_subscriber
+                            deactivate_subscriber(chat_id, "blocked")
+                        except Exception:
+                            pass
+                    return False
+
+                if error_code == 429:
+                    retry_after = data.get("parameters", {}).get("retry_after", 3)
+                    time.sleep(retry_after)
+                    continue
+
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+                logger.warning(f"Telegram sendPhoto network issue for {chat_id} (attempt {attempt}/{max_retries}): {e}")
+            except Exception as e:
+                logger.error(f"Telegram sendPhoto unexpected error for {chat_id}: {e}")
+                return False
+
+            if attempt < max_retries:
+                time.sleep(attempt * 2)
+
+        return False
+
+    def send_photos(
+        self,
+        recipients: List[str],
+        photo_paths: List[Any],
+        caption: str = "",
+        fallback_text: str = ""
+    ) -> Dict[str, Any]:
+        """Broadcast rendered PNG card images to all active Telegram subscribers."""
+        if not self.bot_token:
+            return {
+                "channel": self.name,
+                "success": False,
+                "delivered": [],
+                "failed": recipients,
+                "error": "TELEGRAM_BOT_TOKEN is missing in .env"
+            }
+
+        try:
+            from subscriber_manager import get_all_active_chat_ids
+            target_ids = get_all_active_chat_ids()
+        except Exception:
+            target_ids = self.chat_ids if self.chat_ids else recipients
+
+        if not target_ids:
+            return {"channel": self.name, "success": False, "delivered": [], "failed": [], "error": "No Telegram chat IDs configured"}
+
+        if not photo_paths:
+            return self.send(recipients, fallback_text or caption)
+
+        delivered = []
+        failed = []
+        for chat_id in target_ids:
+            user_ok = True
+            for i, p_path in enumerate(photo_paths):
+                is_last = (i == len(photo_paths) - 1)
+                cap = caption if is_last else ""
+                if not self.send_direct_photo(chat_id, p_path, caption=cap, parse_mode="HTML"):
+                    user_ok = False
+                    break
+            if not user_ok and fallback_text:
+                user_ok = self.send_direct(chat_id, fallback_text, parse_mode="HTML", disable_preview=True)
+            if user_ok:
+                delivered.append(chat_id)
+            else:
+                failed.append(chat_id)
+
+        return {
+            "channel": self.name,
+            "success": len(delivered) > 0,
+            "delivered": delivered,
+            "failed": failed,
+            "error": None if len(delivered) > 0 else "All photo dispatches failed"
+        }

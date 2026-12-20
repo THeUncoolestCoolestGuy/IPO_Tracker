@@ -367,16 +367,36 @@ def run_all_tests() -> TestResultTracker:
         )
         tracker.record(g4, "IPO Ji Card Countdowns (Closes/Opens tomorrow) & Lot Splitting", cd_ok)
 
-        with patch("notifiers.telegram_notifier.TelegramNotifier.send_direct", return_value=True) as mock_direct, \
+        with patch("notifiers.telegram_notifier.TelegramNotifier.send_direct_photo", return_value=True) as mock_photo, \
+             patch("notifiers.telegram_notifier.TelegramNotifier.send_direct", return_value=True) as mock_direct, \
              patch("tracker.dispatch_alert") as mock_broadcast:
             d_res = send_admin_low_gmp_digest(dry_run=False, all_ipos=sample_mix, include_upcoming=True)
             only_admin_sent = (
                 d_res.get("sent") is True
                 and mock_broadcast.call_count == 0
-                and mock_direct.call_count == 1
-                and str(mock_direct.call_args[0][0]) == str(Config.ADMIN_CHAT_ID)
+                and mock_photo.call_count >= 1
+                and str(mock_photo.call_args[0][0]) == str(Config.ADMIN_CHAT_ID)
             )
             tracker.record(g4, "Admin Low-GMP Sent Strictly to Admin Only (Zero Broadcast)", only_admin_sent)
+
+        # PNG Card Renderer: Dimensions, Pagination & Empty Input Guard
+        from PIL import Image
+        from ui_renderer import render_ipo_cards_images
+        with tempfile.TemporaryDirectory() as tmp_card_dir:
+            paginated_sample = [dict(sample_mix[1], name=f"CardTest {i}") for i in range(5)]
+            png_paths = render_ipo_cards_images(
+                paginated_sample,
+                title="Mainboard Test",
+                output_dir=Path(tmp_card_dir),
+                filename_prefix="unit_card",
+                cards_per_page=4,
+            )
+            dims_ok = False
+            if len(png_paths) == 2 and all(p.exists() for p in png_paths):
+                with Image.open(png_paths[0]) as im1, Image.open(png_paths[1]) as im2:
+                    dims_ok = (im1.width == 1080 and im1.height > im2.height and im2.width == 1080)
+            empty_pngs = render_ipo_cards_images([], output_dir=Path(tmp_card_dir))
+            tracker.record(g4, "PNG Card Renderer: High-DPI 1080px, Pagination & Empty Guard", dims_ok and empty_pngs == [])
 
         # Broker links
         broker_urls_valid = all(url.startswith("https://") for url in BROKER_APP_LINKS.values())
@@ -922,9 +942,21 @@ def run_all_tests() -> TestResultTracker:
             ok_403 = _telegram_post_with_retry("token", {"chat_id": "123", "text": "hello"}, max_retries=2)
             tracker.record(g10, "Telegram Post: Permanent Error HTTP 403 No Loop", ok_403 is False)
 
-        # 4. TelegramNotifier: Missing Token Handled Safely
+        # 4. TelegramNotifier: Missing Token & Photo Dispatch Handled Safely
         notifier_no_token = TelegramNotifier(bot_token="")
         tracker.record(g10, "TelegramNotifier: Missing Token Returns False Gracefully", notifier_no_token.send_direct("123", "msg") is False)
+
+        with tempfile.TemporaryDirectory() as tmp_pdir:
+            tmp_img = Path(tmp_pdir) / "sample.png"
+            from PIL import Image
+            Image.new("RGB", (10, 10), "#FFFFFF").save(tmp_img)
+            mock_photo_post = MagicMock()
+            mock_photo_post.json.return_value = {"ok": True}
+            notif_ok = TelegramNotifier(bot_token="mock_token", chat_ids=["123"])
+            with patch("requests.post", return_value=mock_photo_post) as req_mock:
+                sent_img = notif_ok.send_direct_photo("123", tmp_img, caption="<b>Hi</b>")
+                posted_url = req_mock.call_args[0][0] if req_mock.call_args else ""
+                tracker.record(g10, "TelegramNotifier: sendPhoto Upload & HTML Caption", sent_img is True and posted_url.endswith("/sendPhoto"))
 
         # 5. ConsoleNotifier: Dispatch without Error
         console_notifier = ConsoleNotifier()

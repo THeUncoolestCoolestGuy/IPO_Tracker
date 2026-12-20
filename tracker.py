@@ -507,6 +507,28 @@ def format_admin_low_gmp_alert(
     return "\n".join(lines).strip()
 
 
+def _format_photo_caption(headline: str, compact: bool = False) -> str:
+    """Build crisp Telegram photo caption (< 1024 chars) with clickable 1-Click Apply & Demat links."""
+    lines = [
+        headline,
+        "",
+        "📲 <b>1-Click Apply:</b> "
+        + f'<a href="{BROKER_APP_LINKS["Kite"]}">Kite</a> • '
+        + f'<a href="{BROKER_APP_LINKS["Upstox"]}">Upstox</a> • '
+        + f'<a href="{BROKER_APP_LINKS["Groww"]}">Groww</a> • '
+        + f'<a href="{BROKER_APP_LINKS["Sharekhan"]}">Sharekhan</a>',
+    ]
+    if not compact:
+        lines.append(
+            "🎁 <b>Free Demat:</b> "
+            + f'<a href="{Config.ZERODHA_REFERRAL_URL}">Zerodha Kite</a> • '
+            + f'<a href="{Config.UPSTOX_REFERRAL_URL}">Upstox</a> • '
+            + f'<a href="{Config.GROWW_REFERRAL_URL}">Groww</a> (<code>{Config.GROWW_REFERRAL_CODE}</code>)'
+        )
+    lines.append("<i>ℹ️ Unofficial GMP for reference only.</i>")
+    return "\n".join(lines).strip()
+
+
 def send_admin_low_gmp_digest(
     dry_run: bool = False,
     all_ipos: Optional[List[Dict]] = None,
@@ -516,30 +538,65 @@ def send_admin_low_gmp_digest(
 ) -> Dict:
     """
     Send the Low-GMP (< 10%) Mainboard IPO watchlist strictly to Admin on Telegram.
+    Renders clean IPO Ji-style PNG cards (with HTML text fallback).
     """
     if skip_if_already_dispatched and dispatch_key and has_dispatched_today(dispatch_key):
         return {"status": "skipped_duplicate", "count": 0, "sent": False}
 
     low_active, low_upcoming = get_low_gmp_ipos(threshold=10.0, all_ipos=all_ipos)
     upcoming_part = low_upcoming if include_upcoming else []
-    total = len(low_active) + len(upcoming_part)
+    items_for_card = low_active + upcoming_part
+    total = len(items_for_card)
 
     if total == 0:
         return {"status": "empty", "count": 0, "sent": False}
 
     msg = format_admin_low_gmp_alert(low_active, upcoming_part, threshold=10.0)
+    today_str = datetime.now().strftime("%d %b %Y")
+    img_paths = []
+    try:
+        from ui_renderer import render_ipo_cards_images
+        img_paths = render_ipo_cards_images(
+            items_for_card,
+            title="Low-GMP Mainboard (< 10%)",
+            subtitle=f"Private Admin Watchlist • {today_str}",
+            badge_text=f"{total} Watchlist",
+            filename_prefix="admin_low_gmp",
+            is_admin_only=True,
+        )
+    except Exception as e:
+        logger.warning(f"Admin PNG card render skipped, using text fallback: {e}")
+
     if dry_run:
         print("\n--- [DRY-RUN] ADMIN-ONLY LOW-GMP WATCHLIST PREVIEW ---")
         print(msg)
+        if img_paths:
+            print(f"[PNG Cards Generated]: {[str(p) for p in img_paths]}")
         print("--------------------------------------------------------\n")
-        return {"status": "dry_run", "count": total, "message": msg, "sent": False}
+        return {"status": "dry_run", "count": total, "message": msg, "image_paths": [str(p) for p in img_paths], "sent": False}
 
     from notifiers.telegram_notifier import TelegramNotifier
+    notifier = TelegramNotifier()
     admin_id = Config.ADMIN_CHAT_ID
-    ok = TelegramNotifier().send_direct(admin_id, msg)
+    caption = (
+        f"🔒 <b>[ADMIN ONLY] Low-GMP Mainboard Watchlist (&lt; 10%)</b> • {today_str}\n"
+        f"<i>Private watchlist ({len(low_active)} Open, {len(upcoming_part)} Upcoming) — excluded from subscribers.</i>"
+    )
+
+    ok = False
+    if img_paths:
+        ok = True
+        for i, p in enumerate(img_paths):
+            cap = caption if (i == len(img_paths) - 1) else ""
+            if not notifier.send_direct_photo(admin_id, p, caption=cap, parse_mode="HTML"):
+                ok = False
+                break
+    if not ok:
+        ok = notifier.send_direct(admin_id, msg)
+
     if ok and dispatch_key:
         _record_dispatch(dispatch_key)
-    return {"status": "sent" if ok else "failed", "count": total, "message": msg, "sent": ok}
+    return {"status": "sent" if ok else "failed", "count": total, "message": msg, "image_paths": [str(p) for p in img_paths], "sent": ok}
 
 
 def _record_dispatch(dispatch_type: str):
@@ -609,10 +666,31 @@ def run_morning_check(dry_run: bool = False, skip_if_already_dispatched: bool = 
     total_qualifying = len(active_ipos) + len(upcoming_ipos)
 
     message = format_morning_alert(active_ipos, upcoming_ipos)
+    card_items = active_ipos + upcoming_ipos
+    img_paths = []
+    photo_caption = ""
+    if card_items:
+        try:
+            from ui_renderer import render_ipo_cards_images
+            today_disp = datetime.now().strftime("%d %b %Y")
+            img_paths = render_ipo_cards_images(
+                card_items,
+                title="Mainboard IPOs",
+                subtitle=f"NSE / BSE Mainboard  •  {today_disp}",
+                badge_text=f"{len(active_ipos)} Live" if active_ipos else f"{len(upcoming_ipos)} Upcoming",
+                filename_prefix="morning_alert",
+            )
+            photo_caption = _format_photo_caption(
+                f"🔔 <b>MAINBOARD IPO ALERT</b> • {today_disp} ({len(active_ipos)} Live, {len(upcoming_ipos)} Upcoming)"
+            )
+        except Exception as e:
+            logger.warning(f"Morning PNG card render skipped, using text fallback: {e}")
 
     if dry_run:
         print("\n--- [DRY-RUN] MORNING ALERT PREVIEW ---")
         print(message)
+        if img_paths:
+            print(f"[PNG Cards Generated]: {[str(p) for p in img_paths]}")
         print("---------------------------------------\n")
         admin_low_res = send_admin_low_gmp_digest(
             dry_run=True,
@@ -623,10 +701,11 @@ def run_morning_check(dry_run: bool = False, skip_if_already_dispatched: bool = 
             "status": "dry_run",
             "count": total_qualifying,
             "message": message,
+            "image_paths": [str(p) for p in img_paths],
             "admin_low_gmp": admin_low_res
         }
 
-    dispatch_results = dispatch_alert(message)
+    dispatch_results = dispatch_alert(message, image_paths=img_paths, caption=photo_caption)
     _record_dispatch("morning")
 
     admin_low_res = send_admin_low_gmp_digest(
@@ -689,13 +768,40 @@ def run_reminder_check(dry_run: bool = False, skip_if_already_dispatched: bool =
     if not message:
         return {"status": "no_reminder_needed", "count": 0, "message": None, "admin_low_gmp": admin_low_res}
 
+    closing_only = [ipo for ipo in active_ipos if ipo.get("closing_today")]
+    rem_items = closing_only if has_urgent else [ipo for ipo in active_ipos if ipo.get("status", "").lower() == "open"]
+    rem_img_paths = []
+    rem_caption = ""
+    if rem_items:
+        try:
+            from ui_renderer import render_ipo_cards_images
+            today_disp = datetime.now().strftime("%d %b %Y")
+            rem_title = "Closing Today! (Before 5 PM)" if has_urgent else "Open Mainboard IPOs"
+            rem_img_paths = render_ipo_cards_images(
+                rem_items,
+                title=rem_title,
+                subtitle=f"12:30 PM Reminder  •  {today_disp}",
+                badge_text="URGENT" if has_urgent else f"{len(rem_items)} Open",
+                filename_prefix="reminder_alert",
+            )
+            hdr_note = (
+                f"🚨 <b>CLOSING TODAY!</b> Submit ASBA/UPI before 5:00 PM IST ({today_disp})"
+                if has_urgent
+                else f"⚠️ <b>IPO REMINDER</b> • {today_disp} ({len(rem_items)} Active)"
+            )
+            rem_caption = _format_photo_caption(hdr_note, compact=True)
+        except Exception as e:
+            logger.warning(f"Reminder PNG card render skipped, using text fallback: {e}")
+
     if dry_run:
         print("\n--- [DRY-RUN] 12:30 PM REMINDER PREVIEW ---")
         print(message)
+        if rem_img_paths:
+            print(f"[PNG Cards Generated]: {[str(p) for p in rem_img_paths]}")
         print("------------------------------------------\n")
-        return {"status": "dry_run", "count": len(active_ipos), "message": message, "admin_low_gmp": admin_low_res}
+        return {"status": "dry_run", "count": len(active_ipos), "message": message, "image_paths": [str(p) for p in rem_img_paths], "admin_low_gmp": admin_low_res}
 
-    dispatch_results = dispatch_alert(message)
+    dispatch_results = dispatch_alert(message, image_paths=rem_img_paths, caption=rem_caption)
     _record_dispatch("reminder")
 
     return {

@@ -15,6 +15,7 @@ logs/
 # LOCAL DATA & CACHES
 # ==============================================================================
 data/*.json
+data/cards/
 !data/.gitkeep
 !data/subscribers.json
 !data/notified_allotments.json
