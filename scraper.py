@@ -442,6 +442,109 @@ def fetch_nse_upcoming_ipos() -> List[Dict]:
     return []
 
 
+def _clean_investorgain_name(raw_name: str) -> str:
+    """Clean InvestorGain company names and strip status/IPO badges (IPOO, IPOU, IPOC, IPOCT, IPOLT)."""
+    clean_name = re.sub(r"\s*(?:BSE|NSE)?\s*SME.*$", "", raw_name, flags=re.IGNORECASE)
+    clean_name = re.sub(r"\s*IPO(?:[OUC]|CT|LT|CAllotted|Allotted)?\s*$", "", clean_name, flags=re.IGNORECASE).strip()
+    clean_name = re.sub(r"\s*IPO.*$", "", clean_name, flags=re.IGNORECASE).strip()
+    clean_name = re.sub(r"\s*(?:Limited|Ltd\.?)\s*$", "", clean_name, flags=re.IGNORECASE).strip()
+    return clean_name
+
+
+def _format_sub_multiplier(raw_val: str) -> str:
+    """Extract leading subscription multiplier like '46.01x' from cell values like '46.01' or '15.9221st Dec 17:08'."""
+    if not raw_val:
+        return ""
+    cleaned = raw_val.strip().replace(",", "")
+    # Match float before any attached date/day suffix like '15.9221st' -> wait: take '15.92' (max 2 decimals)
+    m = re.match(r"^(\d+(?:\.\d{1,2})?)", cleaned)
+    if not m:
+        return ""
+    try:
+        num = float(m.group(1))
+        if num < 0:
+            return ""
+        return f"{num:.2f}x"
+    except ValueError:
+        return ""
+
+
+def fetch_live_subscription_breakdown() -> Dict[str, Dict[str, str]]:
+    """
+    Fetch live category-wise subscription multipliers (Total, QIB, NII/HNI, RII/Retail)
+    for Mainboard IPOs from InvestorGain's live subscription report.
+    Returns mapping: canonical_ipo_key -> {'sub_qib': ..., 'sub_hni': ..., 'sub_retail': ..., 'subscription': ...}
+    """
+    url = "https://www.investorgain.com/report/ipo-subscription-live/333/"
+    headers = {
+        "User-Agent": USER_AGENTS[0],
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Referer": "https://www.google.com/"
+    }
+    breakdown: Dict[str, Dict[str, str]] = {}
+    try:
+        res = requests.get(url, headers=headers, timeout=getattr(Config, "SCRAPER_TIMEOUT", 25))
+        if res.status_code != 200:
+            return {}
+        soup = BeautifulSoup(res.text, "html.parser")
+        table = soup.find("table")
+        if not table:
+            return {}
+
+        col_map = {"name": 0, "total": 1, "qib": 2, "nii": 5, "rii": 6}
+        for row in table.find_all("tr"):
+            cells = [" ".join(c.get_text().split()) for c in row.find_all(["td", "th"])]
+            if not cells:
+                continue
+            first_clean = re.sub(r"[^a-z]", "", cells[0].lower())
+            if first_clean in ("name", "iponame", "company") and len(cells) >= 6:
+                cmap = {"name": 0, "total": -1, "qib": -1, "nii": -1, "rii": -1}
+                for idx, rh in enumerate(cells):
+                    hl = re.sub(r"[^a-z0-9\s]", "", rh.lower()).strip()
+                    if "name" in hl:
+                        cmap["name"] = idx
+                    elif hl == "total":
+                        cmap["total"] = idx
+                    elif hl == "qib":
+                        cmap["qib"] = idx
+                    elif hl == "nii" or hl == "hni":
+                        cmap["nii"] = idx
+                    elif hl == "rii" or "retail" in hl:
+                        cmap["rii"] = idx
+                col_map = cmap
+                continue
+
+            if len(cells) < 6:
+                continue
+            raw_name = cells[col_map["name"]].strip() if 0 <= col_map["name"] < len(cells) else ""
+            if not raw_name or is_sme_or_excluded_ipo(raw_name):
+                continue
+
+            clean_name = _clean_investorgain_name(raw_name)
+            if not clean_name or is_sme_or_excluded_ipo(clean_name):
+                continue
+
+            key = _canonical_ipo_key(clean_name)
+            if not key:
+                continue
+
+            qib = _format_sub_multiplier(cells[col_map["qib"]]) if 0 <= col_map.get("qib", -1) < len(cells) else ""
+            hni = _format_sub_multiplier(cells[col_map["nii"]]) if 0 <= col_map.get("nii", -1) < len(cells) else ""
+            retail = _format_sub_multiplier(cells[col_map["rii"]]) if 0 <= col_map.get("rii", -1) < len(cells) else ""
+            total = _format_sub_multiplier(cells[col_map["total"]]) if 0 <= col_map.get("total", -1) < len(cells) else ""
+
+            if any([qib, hni, retail, total]):
+                breakdown[key] = {
+                    "sub_qib": qib,
+                    "sub_hni": hni,
+                    "sub_retail": retail,
+                    "subscription": total,
+                }
+    except Exception as e:
+        logger.debug(f"Live subscription breakdown fetch notice: {e}")
+    return breakdown
+
+
 def _parse_investorgain_header(cells: List[str]) -> Dict[str, int]:
     """Build dynamic column map from an InvestorGain header row (handles GMP removal cleanly)."""
     cmap = {"name": 0, "gmp": -1, "sub": -1, "price": -1, "size": -1, "lot": -1, "open": -1, "close": -1}
@@ -512,10 +615,7 @@ def fetch_mainboard_ipos_investorgain() -> List[Dict]:
             if is_sme_or_excluded_ipo(raw_name):
                 continue  # Filter out SME / NSE Emerge / InvIT / REIT issues (including SMEU/SMEO/SMEC badges)
 
-            clean_name = re.sub(r"\s*(?:BSE|NSE)?\s*SME.*$", "", raw_name, flags=re.IGNORECASE)
-            clean_name = re.sub(r"\s*IPO(?:[OUC]|CT|CAllotted|Allotted)?\s*$", "", clean_name, flags=re.IGNORECASE).strip()
-            clean_name = re.sub(r"\s*IPO.*$", "", clean_name, flags=re.IGNORECASE).strip()
-            clean_name = re.sub(r"\s*(?:Limited|Ltd\.?)\s*$", "", clean_name, flags=re.IGNORECASE).strip()
+            clean_name = _clean_investorgain_name(raw_name)
             if not clean_name:
                 continue
 
@@ -884,13 +984,10 @@ def _reconcile_ipo_lists(source_batches: List[tuple[str, List[Dict]]]) -> List[D
                     if item.get("est_listing"):
                         existing["est_listing"] = item["est_listing"]
 
-            # 4. Enrich with official subscription, issue size & lot size if missing
-            if not existing.get("subscription") and item.get("subscription"):
-                existing["subscription"] = item["subscription"]
-            if not existing.get("ipo_size") and item.get("ipo_size"):
-                existing["ipo_size"] = item["ipo_size"]
-            if not existing.get("lot_size") and item.get("lot_size"):
-                existing["lot_size"] = item["lot_size"]
+            # 4. Enrich with official subscription (total & QIB/HNI/Retail), issue size & lot size if missing
+            for sub_field in ("subscription", "sub_qib", "sub_hni", "sub_retail", "ipo_size", "lot_size"):
+                if not existing.get(sub_field) and item.get(sub_field):
+                    existing[sub_field] = item[sub_field]
             if existing.get("price_band") == "₹0":
                 existing["price_band"] = "TBA"
 
@@ -916,20 +1013,26 @@ def get_all_mainboard_ipos() -> List[Dict]:
 
     cache_file = Config.DATA_DIR / "cached_mainboard_ipos.json"
 
-    # Fetch all 3 live sources concurrently (~1-2s total wall time)
+    # Fetch all 3 live IPO sources + live category subscription breakdown concurrently (~1-2s total wall time)
     source_results: Dict[str, List[Dict]] = {"IPOGuru": [], "InvestorGain": [], "IPOWatch": []}
-    with ThreadPoolExecutor(max_workers=3) as executor:
+    sub_breakdown: Dict[str, Dict[str, str]] = {}
+    with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
             "InvestorGain": executor.submit(fetch_mainboard_ipos_investorgain),
             "IPOGuru": executor.submit(fetch_mainboard_ipos_ipoguru),
             "IPOWatch": executor.submit(fetch_mainboard_ipos_ipowatch),
         }
+        sub_future = executor.submit(fetch_live_subscription_breakdown)
         for name, fut in futures.items():
             try:
                 source_results[name] = fut.result(timeout=getattr(Config, "SCRAPER_TIMEOUT", 30)) or []
             except Exception as e:
                 logger.warning(f"Concurrent scrape error for {name}: {e}")
                 source_results[name] = []
+        try:
+            sub_breakdown = sub_future.result(timeout=getattr(Config, "SCRAPER_TIMEOUT", 30)) or {}
+        except Exception as e:
+            logger.debug(f"Subscription breakdown future error: {e}")
 
     # Ordered reconciliation: IPOGuru leads with live unofficial GMP, true dates & full price bands;
     # InvestorGain & IPOWatch enrich upcoming breadth, live subscription & backup unofficial GMP.
@@ -938,6 +1041,18 @@ def get_all_mainboard_ipos() -> List[Dict]:
         ("InvestorGain", source_results["InvestorGain"]),
         ("IPOWatch", source_results["IPOWatch"]),
     ])
+
+    # Merge live QIB / HNI (NII) / Retail (RII) subscription multipliers onto reconciled Mainboard IPOs
+    if ipos and sub_breakdown:
+        for ipo in ipos:
+            s_data = sub_breakdown.get(_canonical_ipo_key(ipo.get("name", "")))
+            if not s_data:
+                continue
+            for sf in ("sub_qib", "sub_hni", "sub_retail"):
+                if s_data.get(sf):
+                    ipo[sf] = s_data[sf]
+            if not ipo.get("subscription") and s_data.get("subscription"):
+                ipo["subscription"] = s_data["subscription"]
 
     # Persist reconciled live dataset to disk cache
     if ipos:

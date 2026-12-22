@@ -40,7 +40,7 @@ def print_banner():
     if Config.WHATSAPP_PHONE_NUMBERS:
         print(f" WhatsApp Targets: {', '.join(Config.WHATSAPP_PHONE_NUMBERS)} (Chirag & Mita Paunwala only)")
     print(f" GMP Threshold:    > {Config.GMP_THRESHOLD_PERCENT}%")
-    print(f" Schedules:        08:00 AM, 12:30 PM & 10:00 PM IST")
+    print(f" Schedules:        08:00 AM, 12:30 PM, 03:30 PM & 10:00 PM IST")
     print(f" Channels:         {', '.join(Config.NOTIFICATION_CHANNELS)}")
     print("=" * 65 + "\n")
 
@@ -91,6 +91,7 @@ def main():
     parser = argparse.ArgumentParser(description="Indian Mainboard IPO & GMP Alert System")
     parser.add_argument("--run-now", action="store_true", help="Run the 8:00 AM Morning Check immediately")
     parser.add_argument("--run-reminder", action="store_true", help="Run the 12:30 PM Reminder Check immediately")
+    parser.add_argument("--run-afternoon-reminder", action="store_true", help="Run the 3:30 PM Final Reminder Check immediately")
     parser.add_argument("--dry-run", action="store_true", help="Preview alert message without sending paid SMS")
     parser.add_argument("--daemon", action="store_true", help="Start the continuous background scheduler daemon (IST)")
     parser.add_argument("--list", action="store_true", help="List all current Mainboard IPOs and their GMP")
@@ -244,7 +245,12 @@ def main():
 
     elif args.run_reminder:
         print("▶ Executing Reminder 12:30 PM IPO Check...")
-        res = run_reminder_check(dry_run=args.dry_run, skip_if_already_dispatched=args.skip_if_already_dispatched)
+        res = run_reminder_check(dry_run=args.dry_run, skip_if_already_dispatched=args.skip_if_already_dispatched, window="midday")
+        print(f"Completed with status: {res['status']} (Found {res['count']} qualifying IPOs)")
+
+    elif args.run_afternoon_reminder:
+        print("▶ Executing Final Reminder 3:30 PM IPO Check...")
+        res = run_reminder_check(dry_run=args.dry_run, skip_if_already_dispatched=args.skip_if_already_dispatched, window="afternoon")
         print(f"Completed with status: {res['status']} (Found {res['count']} qualifying IPOs)")
 
     elif args.daemon:

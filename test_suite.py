@@ -48,6 +48,7 @@ from scraper import (
     _canonical_ipo_key,
     _reconcile_ipo_lists,
     is_sme_or_excluded_ipo,
+    fetch_live_subscription_breakdown,
     fetch_mainboard_ipos_ipowatch,
     fetch_mainboard_ipos_investorgain,
     fetch_mainboard_ipos_ipoguru,
@@ -64,6 +65,7 @@ from tracker import (
     get_classified_ipos,
     get_low_gmp_ipos,
     send_admin_low_gmp_digest,
+    run_reminder_check,
     has_dispatched_today,
     _record_dispatch,
     BROKER_APP_LINKS,
@@ -331,7 +333,7 @@ def run_all_tests() -> TestResultTracker:
         # Admin-Only Low-GMP Watchlist: Classification, Formatting & Strict Admin-Only Dispatch
         sample_mix = [
             {"name": "HighGMP Corp", "price_band": "₹500", "gmp_rs": 150.0, "gmp_percent": 30.0, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False},
-            {"name": "LowActive Corp", "price_band": "₹774 - ₹819", "price_upper": 819.0, "gmp_rs": 30.0, "gmp_percent": 3.66, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False, "subscription": "3.73x", "lot_size": "18 Shares (₹14,742)", "ipo_size": "₹306.72 Cr"},
+            {"name": "LowActive Corp", "price_band": "₹774 - ₹819", "price_upper": 819.0, "gmp_rs": 30.0, "gmp_percent": 3.66, "start_date": yesterday_str, "last_filing_date": tomorrow_str, "status": "Open", "closing_today": False, "subscription": "3.73x", "lot_size": "18 Shares (₹14,742)", "ipo_size": "₹306.72 Cr", "sub_qib": "12.43x", "sub_hni": "11.86x", "sub_retail": "4.91x"},
             {"name": "LowUpcoming Corp", "price_band": "₹0", "gmp_rs": 0.0, "gmp_percent": 0.0, "start_date": tomorrow_str, "last_filing_date": future_str, "status": "Upcoming", "closing_today": False},
             {"name": "LowClosed Corp", "price_band": "₹100", "gmp_rs": 2.0, "gmp_percent": 2.0, "start_date": "10 Aug", "last_filing_date": yesterday_str, "status": "Closed", "closing_today": False},
         ]
@@ -352,6 +354,7 @@ def run_all_tests() -> TestResultTracker:
             and "<b>Issue Size:</b> ₹306.72 Cr" in low_msg
             and "Est: ₹849" in low_msg
             and "<b>Subs:</b> 3.73x" in low_msg
+            and "QIB: 12.43x • HNI: 11.86x • Retail: 4.91x" in low_msg
             and "<b>Offer Price:</b> TBA" in low_msg
             and format_admin_low_gmp_alert([], []) == ""
         )
@@ -397,6 +400,16 @@ def run_all_tests() -> TestResultTracker:
                     dims_ok = (im1.width == 1080 and im1.height > im2.height and im2.width == 1080)
             empty_pngs = render_ipo_cards_images([], output_dir=Path(tmp_card_dir))
             tracker.record(g4, "PNG Card Renderer: High-DPI 1080px, Pagination & Empty Guard", dims_ok and empty_pngs == [])
+
+        # 3:30 PM Afternoon Reminder schedule & isolated dispatch key check
+        tracker.record(g4, "Schedule Config: 3:30 PM Afternoon Default ('15:30')", getattr(Config, "AFTERNOON_SCHEDULE_TIME", "") == "15:30")
+        with patch("tracker.get_all_mainboard_ipos", return_value=[{"name": "Closing Afternoon Corp", "price_band": "₹500", "price_upper": 500.0, "gmp_rs": 120.0, "gmp_percent": 24.0, "start_date": yesterday_str, "last_filing_date": today_str, "closing_today": True, "status": "Open", "sub_qib": "1.2x", "sub_hni": "15.0x", "sub_retail": "8.4x"}]), \
+             patch("subscriber_manager.process_incoming_telegram_updates"), \
+             patch("allotment_tracker.check_and_notify_new_allotments"), \
+             patch("tracker.has_dispatched_today", side_effect=lambda k: k == "reminder"), \
+             patch("builtins.print"):
+            aft_res = run_reminder_check(dry_run=True, skip_if_already_dispatched=True, window="afternoon")
+            tracker.record(g4, "3:30 PM Reminder Runs Independently from 12:30 PM Key", aft_res.get("status") == "dry_run" and aft_res.get("count") == 1)
 
         # Broker links
         broker_urls_valid = all(url.startswith("https://") for url in BROKER_APP_LINKS.values())
@@ -739,6 +752,7 @@ def run_all_tests() -> TestResultTracker:
         mock_guru_failover = [{"name": "Guru Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 18.0, "price_band": "₹300"}]
         with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=[]), \
+             patch("scraper.fetch_live_subscription_breakdown", return_value={}), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=mock_guru_failover), \
              patch("builtins.open", create=True):
             res_tier2 = get_all_mainboard_ipos()
@@ -747,10 +761,35 @@ def run_all_tests() -> TestResultTracker:
         mock_secondary_data = [{"name": "InvestorGain Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 20.0, "price_band": "₹500"}]
         with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=[]), \
+             patch("scraper.fetch_live_subscription_breakdown", return_value={}), \
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=mock_secondary_data), \
              patch("builtins.open", create=True):
             res_tier3 = get_all_mainboard_ipos()
             tracker.record(g8, "Multi-Source Failover: Survives with InvestorGain Only", len(res_tier3) == 1 and res_tier3[0]["name"] == "InvestorGain Failover")
+
+        # Live Category Subscription Breakdown (QIB, NII/HNI, RII/Retail) + SME exclusion
+        mock_sub_html = """
+        <table>
+          <tr><th>Name</th><th>Total</th><th>QIB</th><th>SHNI</th><th>BHNI</th><th>NII</th><th>RII</th><th>Anchor</th></tr>
+          <tr><td>Neptune HolidaysBSE SMEO</td><td>0.0221st Dec 17:07</td><td>0.00</td><td>0.03</td><td>0.00</td><td>0.01</td><td>0.02</td><td>-</td></tr>
+          <tr><td>Anjali LabtechIPOCT</td><td>15.9221st Dec 17:08</td><td>0.23</td><td>51.51</td><td>43.25</td><td>46.01</td><td>11.99</td><td>-</td></tr>
+        </table>
+        """
+        mock_sub_resp = MagicMock()
+        mock_sub_resp.status_code = 200
+        mock_sub_resp.text = mock_sub_html
+        with patch("requests.get", return_value=mock_sub_resp):
+            sub_map = fetch_live_subscription_breakdown()
+            anjali_sub = sub_map.get(_canonical_ipo_key("Anjali Labtech"), {})
+            sme_excluded = _canonical_ipo_key("Neptune Holidays") not in sub_map
+            sub_ok = (
+                sme_excluded
+                and anjali_sub.get("subscription") == "15.92x"
+                and anjali_sub.get("sub_qib") == "0.23x"
+                and anjali_sub.get("sub_hni") == "46.01x"
+                and anjali_sub.get("sub_retail") == "11.99x"
+            )
+            tracker.record(g8, "Live QIB / HNI / Retail Subscription Parsing & SME Exclusion", sub_ok)
 
         # Cross-source merge: Canonical matching + SEBI GMP blanking fallback + Price range enrichment
         canon_ok = (
@@ -788,6 +827,7 @@ def run_all_tests() -> TestResultTracker:
         with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=[]), \
+             patch("scraper.fetch_live_subscription_breakdown", return_value={}), \
              patch("pathlib.Path.exists", return_value=True), \
              patch("builtins.open", mock_open(read_data=json.dumps(mock_cache_data))):
             cached_res = get_all_mainboard_ipos()

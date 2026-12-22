@@ -183,6 +183,8 @@ def render_ipo_cards_images(
     f_meta_b = _load_font(23, bold=True)
     f_lbl = _load_font(22, bold=False)
     f_val = _load_font(29, bold=True)
+    f_sub_lbl = _load_font(19, bold=False)
+    f_sub_val = _load_font(20, bold=True)
     f_gmp = _load_font(27, bold=True)
     f_gmp_tag = _load_font(20, bold=True)
     f_footer = _load_font(20, bold=False)
@@ -190,7 +192,7 @@ def render_ipo_cards_images(
     W = 1080
     PAD_X = 34
     CARD_W = W - 2 * PAD_X
-    CARD_H = 382
+    CARD_H = 420
     CARD_GAP = 24
     HDR_H = 148
     FTR_H = 68
@@ -255,9 +257,7 @@ def render_ipo_cards_images(
 
             # Status pill + Date + Countdown
             status_l = (ipo.get("status") or "Upcoming").lower()
-            if ipo.get("closing_today"):
-                st_bg, st_dot, st_fg, st_lbl = "#FEE2E2", "#DC2626", "#991B1B", "Closes Today"
-            elif status_l == "open":
+            if ipo.get("closing_today") or status_l == "open":
                 st_bg, st_dot, st_fg, st_lbl = "#FEECEE", "#EF4444", "#B91C1C", "Live"
             else:
                 st_bg, st_dot, st_fg, st_lbl = "#EEF2FF", "#4F46E5", "#3730A3", "Upcoming"
@@ -277,9 +277,9 @@ def render_ipo_cards_images(
                 cdx = dx0 + draw.textlength(date_str, font=f_meta) + 12
                 draw.text((cdx, spy0 + 4), f"•  {cd_lbl}", font=f_meta_b, fill=cd_col)
 
-            # 3. Inner 3x2 Metrics Panel (#F4F5F8 matching IPO Ji screenshot)
+            # 3. Inner 3x2 Metrics Panel + Subtle QIB/HNI/Retail Multipliers Row (#F4F5F8)
             mx0, my0 = cx0 + 24, cy0 + 118
-            mx1, my1 = cx1 - 24, cy0 + 286
+            mx1, my1 = cx1 - 24, cy0 + 324
             draw.rounded_rectangle([(mx0, my0), (mx1, my1)], radius=16, fill="#F4F5F9")
 
             # Prepare values
@@ -312,21 +312,45 @@ def render_ipo_cards_images(
                 # Row 1
                 lw1 = draw.textlength(lbl1, font=f_lbl)
                 vw1 = draw.textlength(val1, font=f_val)
-                draw.text((col_center - lw1 / 2, my0 + 16), lbl1, font=f_lbl, fill="#64748B")
-                draw.text((col_center - vw1 / 2, my0 + 44), val1, font=f_val, fill="#0F172A")
+                draw.text((col_center - lw1 / 2, my0 + 14), lbl1, font=f_lbl, fill="#64748B")
+                draw.text((col_center - vw1 / 2, my0 + 40), val1, font=f_val, fill="#0F172A")
                 # Row 2
                 lw2 = draw.textlength(lbl2, font=f_lbl)
                 vw2 = draw.textlength(val2, font=f_val)
-                draw.text((col_center - lw2 / 2, my0 + 94), lbl2, font=f_lbl, fill="#64748B")
-                draw.text((col_center - vw2 / 2, my0 + 122), val2, font=f_val, fill="#0F172A")
+                draw.text((col_center - lw2 / 2, my0 + 88), lbl2, font=f_lbl, fill="#64748B")
+                draw.text((col_center - vw2 / 2, my0 + 114), val2, font=f_val, fill="#0F172A")
 
-            # Subtle vertical dividers inside grid
+            # Subtle vertical dividers inside grid (top 2 rows)
             for d_i in (1, 2):
                 lx = int(mx0 + col_w * d_i)
-                draw.line([(lx, my0 + 20), (lx, my1 - 20)], fill="#E2E8F0", width=1)
+                draw.line([(lx, my0 + 18), (lx, my0 + 150)], fill="#E2E8F0", width=1)
+
+            # Small QIB / HNI / Retail Multipliers sub-strip inside bottom of #F4F5F9 panel
+            div_y = my0 + 160
+            draw.line([(mx0 + 18, div_y), (mx1 - 18, div_y)], fill="#E2E8F0", width=1)
+            qib_v = (ipo.get("sub_qib") or "").strip() or "—"
+            hni_v = (ipo.get("sub_hni") or "").strip() or "—"
+            ret_v = (ipo.get("sub_retail") or "").strip() or "—"
+            has_cat_subs = any(v != "—" for v in (qib_v, hni_v, ret_v))
+            sub_y = div_y + 11
+            sub_segments = [
+                ("QIB: ", qib_v),
+                ("   •   HNI: ", hni_v),
+                ("   •   Retail: ", ret_v),
+            ]
+            total_sub_w = sum(
+                draw.textlength(lbl, font=f_sub_lbl) + draw.textlength(val, font=f_sub_val)
+                for lbl, val in sub_segments
+            )
+            sx = mx0 + ((mx1 - mx0) - total_sub_w) / 2.0
+            for lbl, val in sub_segments:
+                draw.text((sx, sub_y), lbl, font=f_sub_lbl, fill="#64748B")
+                sx += draw.textlength(lbl, font=f_sub_lbl)
+                draw.text((sx, sub_y - 1), val, font=f_sub_val, fill="#1E293B" if has_cat_subs else "#94A3B8")
+                sx += draw.textlength(val, font=f_sub_val)
 
             # 4. BOLD UNOFFICIAL GMP BANNER (Full-width highlight strip at bottom of card)
-            gx0, gy0 = cx0 + 24, cy0 + 300
+            gx0, gy0 = cx0 + 24, cy0 + 338
             gx1, gy1 = cx1 - 24, cy1 - 20
             g_bg, g_bd, g_fg, g_tag = _gmp_banner_style(gmp_rs, gmp_pct)
             draw.rounded_rectangle([(gx0, gy0), (gx1, gy1)], radius=14, fill=g_bg, outline=g_bd, width=2)

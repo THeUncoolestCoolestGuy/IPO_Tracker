@@ -320,6 +320,16 @@ def _format_ipo_card(
     if ipo_size:
         card.append(f"   • <b>Issue Size:</b> {ipo_size}")
 
+    cat_subs = []
+    if ipo.get("sub_qib"):
+        cat_subs.append(f"QIB: {ipo['sub_qib']}")
+    if ipo.get("sub_hni"):
+        cat_subs.append(f"HNI: {ipo['sub_hni']}")
+    if ipo.get("sub_retail"):
+        cat_subs.append(f"Retail: {ipo['sub_retail']}")
+    if cat_subs:
+        card.append(f"   <i>↳ {' • '.join(cat_subs)}</i>")
+
     if closing_cutoff:
         card.append("   ⏰ <b>Cut-off:</b> TODAY at 5:00 PM IST")
 
@@ -725,29 +735,39 @@ def run_morning_check(dry_run: bool = False, skip_if_already_dispatched: bool = 
     }
 
 
-def run_reminder_check(dry_run: bool = False, skip_if_already_dispatched: bool = False) -> Dict:
+def run_reminder_check(
+    dry_run: bool = False,
+    skip_if_already_dispatched: bool = False,
+    window: str = "midday"
+) -> Dict:
     """
-    Execute the 12:30 PM IST Reminder Workflow.
-    Syncs Telegram subscribers and checks for newly declared IPO allotments.
+    Execute the 12:30 PM IST ('midday') or 3:30 PM IST ('afternoon') Reminder Workflow.
+    Uses distinct dispatch keys ('reminder' vs 'afternoon_reminder') so both intraday
+    windows can execute independently without suppressing each other.
     """
+    is_afternoon = (window or "").lower() == "afternoon"
+    dispatch_key = "afternoon_reminder" if is_afternoon else "reminder"
+    admin_dispatch_key = "admin_low_gmp_afternoon" if is_afternoon else "admin_low_gmp_reminder"
+    time_label = "3:30 PM" if is_afternoon else "12:30 PM"
+
     today_str = datetime.now().strftime("%Y-%m-%d")
-    if skip_if_already_dispatched and has_dispatched_today("reminder"):
-        logger.info(f"Reminder alert for today ({today_str}) has already been sent. Suppressing duplicate run.")
+    if skip_if_already_dispatched and has_dispatched_today(dispatch_key):
+        logger.info(f"{time_label} reminder alert for today ({today_str}) has already been sent. Suppressing duplicate run.")
         return {"status": "skipped_duplicate", "count": 0, "message": "Already dispatched today"}
 
-    logger.info("Executing 12:30 PM Reminder IPO Check...")
+    logger.info(f"Executing {time_label} Reminder IPO Check...")
 
     try:
         from subscriber_manager import process_incoming_telegram_updates
         process_incoming_telegram_updates()
     except Exception as e:
-        logger.error(f"Error processing Telegram updates in reminder check: {e}")
+        logger.error(f"Error processing Telegram updates in {time_label} reminder check: {e}")
 
     try:
         from allotment_tracker import check_and_notify_new_allotments
         check_and_notify_new_allotments(dry_run=dry_run)
     except Exception as e:
-        logger.error(f"Error checking allotments in reminder check: {e}")
+        logger.error(f"Error checking allotments in {time_label} reminder check: {e}")
 
     all_ipos = get_all_mainboard_ipos()
     active_ipos, _ = get_classified_ipos(threshold=10.0, all_ipos=all_ipos)
@@ -756,12 +776,12 @@ def run_reminder_check(dry_run: bool = False, skip_if_already_dispatched: bool =
         dry_run=dry_run,
         all_ipos=all_ipos,
         include_upcoming=False,
-        dispatch_key="admin_low_gmp_reminder",
+        dispatch_key=admin_dispatch_key,
         skip_if_already_dispatched=skip_if_already_dispatched
     )
 
     if not active_ipos:
-        logger.info("No active Mainboard IPOs for 12:30 PM reminder.")
+        logger.info(f"No active Mainboard IPOs for {time_label} reminder.")
         return {"status": "no_reminder_needed", "count": 0, "message": None, "admin_low_gmp": admin_low_res}
 
     message, has_urgent = format_reminder_alert(active_ipos)
@@ -777,24 +797,26 @@ def run_reminder_check(dry_run: bool = False, skip_if_already_dispatched: bool =
             from ui_renderer import render_ipo_cards_images
             today_disp = datetime.now().strftime("%d %b %Y")
             rem_title = "Closing Today! (Before 5 PM)" if has_urgent else "Open Mainboard IPOs"
+            sub_prefix = "3:30 PM Final Reminder" if is_afternoon else "12:30 PM Reminder"
             rem_img_paths = render_ipo_cards_images(
                 rem_items,
                 title=rem_title,
-                subtitle=f"12:30 PM Reminder  •  {today_disp}",
-                badge_text="URGENT" if has_urgent else f"{len(rem_items)} Open",
-                filename_prefix="reminder_alert",
+                subtitle=f"{sub_prefix}  •  {today_disp}",
+                badge_text="FINAL CALL" if (is_afternoon and has_urgent) else ("URGENT" if has_urgent else f"{len(rem_items)} Open"),
+                filename_prefix="afternoon_reminder_alert" if is_afternoon else "reminder_alert",
             )
-            hdr_note = (
-                f"🚨 <b>CLOSING TODAY!</b> Submit ASBA/UPI before 5:00 PM IST ({today_disp})"
-                if has_urgent
-                else f"⚠️ <b>IPO REMINDER</b> • {today_disp} ({len(rem_items)} Active)"
-            )
+            if is_afternoon and has_urgent:
+                hdr_note = f"🚨 <b>3:30 PM FINAL CALL!</b> Submit ASBA/UPI before 5:00 PM IST ({today_disp})"
+            elif has_urgent:
+                hdr_note = f"🚨 <b>CLOSING TODAY!</b> Submit ASBA/UPI before 5:00 PM IST ({today_disp})"
+            else:
+                hdr_note = f"⚠️ <b>{time_label} IPO REMINDER</b> • {today_disp} ({len(rem_items)} Active)"
             rem_caption = _format_photo_caption(hdr_note, compact=True)
         except Exception as e:
-            logger.warning(f"Reminder PNG card render skipped, using text fallback: {e}")
+            logger.warning(f"{time_label} reminder PNG card render skipped, using text fallback: {e}")
 
     if dry_run:
-        print("\n--- [DRY-RUN] 12:30 PM REMINDER PREVIEW ---")
+        print(f"\n--- [DRY-RUN] {time_label} REMINDER PREVIEW ---")
         print(message)
         if rem_img_paths:
             print(f"[PNG Cards Generated]: {[str(p) for p in rem_img_paths]}")
@@ -802,7 +824,7 @@ def run_reminder_check(dry_run: bool = False, skip_if_already_dispatched: bool =
         return {"status": "dry_run", "count": len(active_ipos), "message": message, "image_paths": [str(p) for p in rem_img_paths], "admin_low_gmp": admin_low_res}
 
     dispatch_results = dispatch_alert(message, image_paths=rem_img_paths, caption=rem_caption)
-    _record_dispatch("reminder")
+    _record_dispatch(dispatch_key)
 
     return {
         "status": "dispatched",

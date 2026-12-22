@@ -13,7 +13,7 @@ on:
 
   # 2. Instant External Webhooks (cron-job.org / curl / API) - 0 queue delay
   repository_dispatch:
-    types: [morning_check, reminder_check, allotment_check, nightly_allotment_check]
+    types: [morning_check, reminder_check, afternoon_reminder_check, allotment_check, nightly_allotment_check]
 
   # 3. Manual trigger from GitHub UI anytime
   workflow_dispatch:
@@ -26,6 +26,7 @@ on:
         options:
           - morning
           - reminder
+          - afternoon_reminder
           - allotment
 
   # 4. Built-in GitHub Cron (as secondary fallback)
@@ -34,6 +35,8 @@ on:
     - cron: '25 2 * * *'
     # 06:55 UTC is 12:25 PM IST
     - cron: '55 6 * * *'
+    # 09:55 UTC is 03:25 PM IST (Window for 3:30 PM IST Final Reminder)
+    - cron: '55 9 * * *'
     # 16:25 UTC is 09:55 PM IST (Window for 10:00 PM IST Nightly Check)
     - cron: '25 16 * * *'
 
@@ -99,6 +102,9 @@ jobs:
             if [ "$EVENT_ACTION" = "reminder_check" ]; then
               echo "🚀 Executing 12:30 PM Reminder Check (via Webhook)..."
               python main.py --run-reminder --skip-if-already-dispatched
+            elif [ "$EVENT_ACTION" = "afternoon_reminder_check" ]; then
+              echo "🚀 Executing 3:30 PM Final Reminder Check (via Webhook)..."
+              python main.py --run-afternoon-reminder --skip-if-already-dispatched
             elif [ "$EVENT_ACTION" = "allotment_check" ] || [ "$EVENT_ACTION" = "nightly_allotment_check" ]; then
               echo "🚀 Executing 10:00 PM Nightly Allotment Check (via Webhook)..."
               python main.py --check-allotment
@@ -110,8 +116,11 @@ jobs:
           # PATH 2: Triggered manually from GitHub Web UI
           elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             if [ "$CHECK_TYPE" = "reminder" ]; then
-              echo "▶ Executing Reminder Check (Manual Trigger)..."
+              echo "▶ Executing 12:30 PM Reminder Check (Manual Trigger)..."
               python main.py --run-reminder
+            elif [ "$CHECK_TYPE" = "afternoon_reminder" ]; then
+              echo "▶ Executing 3:30 PM Final Reminder Check (Manual Trigger)..."
+              python main.py --run-afternoon-reminder
             elif [ "$CHECK_TYPE" = "allotment" ]; then
               echo "▶ Executing Allotment Check (Manual Trigger)..."
               python main.py --check-allotment
@@ -120,7 +129,7 @@ jobs:
               python main.py --run-now
             fi
 
-          # PATH 3: Triggered by GitHub Cron (Strict 30-minute validity window)
+          # PATH 3: Triggered by GitHub Cron (Strict validity windows)
           elif [ "$EVENT_NAME" = "schedule" ]; then
             HOUR=$(date -u +%H)
             MIN=$(date -u +%M)
@@ -135,6 +144,10 @@ jobs:
             elif [ "$TOTAL_MIN" -ge 410 ] && [ "$TOTAL_MIN" -le 465 ]; then
               echo "⏰ Executing Scheduled Reminder 12:30 PM IST Check..."
               python main.py --run-reminder --skip-if-already-dispatched
+            # Afternoon Final Reminder window: 09:45 UTC to 10:45 UTC (3:15 PM to 4:15 PM IST)
+            elif [ "$TOTAL_MIN" -ge 585 ] && [ "$TOTAL_MIN" -le 645 ]; then
+              echo "⏰ Executing Scheduled Final Reminder 3:30 PM IST Check..."
+              python main.py --run-afternoon-reminder --skip-if-already-dispatched
             # Nightly window: 16:20 UTC to 17:15 UTC (9:50 PM to 10:45 PM IST)
             elif [ "$TOTAL_MIN" -ge 980 ] && [ "$TOTAL_MIN" -le 1035 ]; then
               echo "⏰ Executing Scheduled Nightly 10:00 PM IST Allotment Check..."
