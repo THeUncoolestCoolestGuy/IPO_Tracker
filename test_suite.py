@@ -401,15 +401,22 @@ def run_all_tests() -> TestResultTracker:
             empty_pngs = render_ipo_cards_images([], output_dir=Path(tmp_card_dir))
             tracker.record(g4, "PNG Card Renderer: High-DPI 1080px, Pagination & Empty Guard", dims_ok and empty_pngs == [])
 
-        # 3:30 PM Afternoon Reminder schedule & isolated dispatch key check
-        tracker.record(g4, "Schedule Config: 3:30 PM Afternoon Default ('15:30')", getattr(Config, "AFTERNOON_SCHEDULE_TIME", "") == "15:30")
+        # 3:30 PM Single Daily Reminder schedule & unified dispatch key check
+        tracker.record(g4, "Schedule Config: Single Reminder Default ('15:30')", getattr(Config, "REMINDER_SCHEDULE_TIME", "") == "15:30")
         with patch("tracker.get_all_mainboard_ipos", return_value=[{"name": "Closing Afternoon Corp", "price_band": "₹500", "price_upper": 500.0, "gmp_rs": 120.0, "gmp_percent": 24.0, "start_date": yesterday_str, "last_filing_date": today_str, "closing_today": True, "status": "Open", "sub_qib": "1.2x", "sub_hni": "15.0x", "sub_retail": "8.4x"}]), \
              patch("subscriber_manager.process_incoming_telegram_updates"), \
              patch("allotment_tracker.check_and_notify_new_allotments"), \
-             patch("tracker.has_dispatched_today", side_effect=lambda k: k == "reminder"), \
+             patch("tracker.has_dispatched_today", return_value=False), \
              patch("builtins.print"):
             aft_res = run_reminder_check(dry_run=True, skip_if_already_dispatched=True, window="afternoon")
-            tracker.record(g4, "3:30 PM Reminder Runs Independently from 12:30 PM Key", aft_res.get("status") == "dry_run" and aft_res.get("count") == 1)
+            tracker.record(g4, "3:30 PM Reminder Renders Preview When Undispatched", aft_res.get("status") == "dry_run" and aft_res.get("count") == 1 and "IPO REMINDER ALERT" in aft_res.get("message", ""))
+
+        with patch("tracker.has_dispatched_today", side_effect=lambda k: k == "reminder"), \
+             patch("subscriber_manager.process_incoming_telegram_updates"), \
+             patch("allotment_tracker.check_and_notify_new_allotments"), \
+             patch("builtins.print"):
+            dup_res = run_reminder_check(dry_run=True, skip_if_already_dispatched=True, window="afternoon")
+            tracker.record(g4, "3:30 PM Reminder Skips Duplicate Using 'reminder' Key", dup_res.get("status") == "skipped_duplicate")
 
         # Broker links
         broker_urls_valid = all(url.startswith("https://") for url in BROKER_APP_LINKS.values())

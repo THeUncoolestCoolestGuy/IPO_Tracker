@@ -738,16 +738,14 @@ def run_morning_check(dry_run: bool = False, skip_if_already_dispatched: bool = 
 def run_reminder_check(
     dry_run: bool = False,
     skip_if_already_dispatched: bool = False,
-    window: str = "midday"
+    window: str = "afternoon"
 ) -> Dict:
     """
-    Execute the 12:30 PM IST ('midday') or 3:30 PM IST ('afternoon') Reminder Workflow.
-    Uses distinct dispatch keys ('reminder' vs 'afternoon_reminder') so both intraday
-    windows can execute independently without suppressing each other.
+    Execute the 3:30 PM IST Daily Reminder Workflow (before 4 PM HNI / 5 PM Retail cut-offs).
     """
-    is_afternoon = (window or "").lower() == "afternoon"
-    dispatch_key = "afternoon_reminder" if is_afternoon else "reminder"
-    admin_dispatch_key = "admin_low_gmp_afternoon" if is_afternoon else "admin_low_gmp_reminder"
+    is_afternoon = (window or "afternoon").lower() != "midday"
+    dispatch_key = "reminder"
+    admin_dispatch_key = "admin_low_gmp_reminder"
     time_label = "3:30 PM" if is_afternoon else "12:30 PM"
 
     today_str = datetime.now().strftime("%Y-%m-%d")
