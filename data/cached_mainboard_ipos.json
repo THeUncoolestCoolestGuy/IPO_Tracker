@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-22T04:22:06.747706+00:00",
+  "_cached_at": "2026-12-22T04:35:42.063588+00:00",
   "data": [
     {
       "name": "Anjali Labtech",
@@ -498,10 +498,7 @@
       "ipo_size": "₹662.65 Cr",
       "lot_size": "85 Shares (₹14,875)",
       "source": "InvestorGain",
-      "gmp_sources": [],
-      "sub_qib": "1.42x",
-      "sub_hni": "0.12x",
-      "sub_retail": "0.81x"
+      "gmp_sources": []
     }
   ]
 }
