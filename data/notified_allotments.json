@@ -802,5 +802,23 @@
     "registrar": "Link Intime",
     "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
     "notified_at": "2026-12-22T02:31:13.477217"
+  },
+  "ujinpharma": {
+    "name": "UJIN PHARMA LIMITED",
+    "registrar": "KFin Technologies",
+    "portal_url": "https://ipostatus.kfintech.com",
+    "notified_at": "2026-12-22T16:31:41.241079"
+  },
+  "applcontainers": {
+    "name": "APPL CONTAINERS LIMITED",
+    "registrar": "Bigshare Services",
+    "portal_url": "https://ipo.bigshareonline.com/IPO_Status.html",
+    "notified_at": "2026-12-22T16:31:51.717650"
+  },
+  "sillvertonindustries": {
+    "name": "SILLVERTON INDUSTRIES LIMITED",
+    "registrar": "Bigshare Services",
+    "portal_url": "https://ipo.bigshareonline.com/IPO_Status.html",
+    "notified_at": "2026-12-22T16:31:59.982323"
   }
 }
