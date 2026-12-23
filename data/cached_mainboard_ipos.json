@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-23T07:01:05.423562+00:00",
+  "_cached_at": "2026-12-23T16:30:53.124850+00:00",
   "data": [
     {
       "name": "Transline Technologies",
@@ -71,14 +71,14 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "₹142 (0.00%)",
-      "subscription": "1.14x",
+      "subscription": "2.59x",
       "ipo_size": "₹400.00 Cr",
       "lot_size": "105 Shares (₹14,910)",
       "source": "InvestorGain",
       "gmp_sources": [],
-      "sub_qib": "1.42x",
-      "sub_hni": "1.77x",
-      "sub_retail": "1.07x"
+      "sub_qib": "2.03x",
+      "sub_hni": "4.65x",
+      "sub_retail": "2.03x"
     },
     {
       "name": "Krishna Buildspace",
@@ -93,14 +93,14 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "₹136 (0.00%)",
-      "subscription": "0.66x",
+      "subscription": "1.01x",
       "ipo_size": "₹134.64 Cr",
       "lot_size": "110 Shares (₹14,960)",
       "source": "InvestorGain",
       "gmp_sources": [],
-      "sub_qib": "0.74x",
-      "sub_hni": "0.36x",
-      "sub_retail": "0.81x"
+      "sub_qib": "1.00x",
+      "sub_hni": "0.61x",
+      "sub_retail": "1.18x"
     },
     {
       "name": "Sagar Defence Engineering",
@@ -115,14 +115,14 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "₹98 (0.00%)",
-      "subscription": "0.17x",
+      "subscription": "0.27x",
       "ipo_size": "₹3409.29 Cr",
       "lot_size": "153 Shares (₹14,994)",
       "source": "InvestorGain",
       "gmp_sources": [],
       "sub_qib": "0.00x",
-      "sub_hni": "0.18x",
-      "sub_retail": "0.73x"
+      "sub_hni": "0.31x",
+      "sub_retail": "1.01x"
     },
     {
       "name": "Anjali Labtech",
@@ -475,6 +475,96 @@
       "sub_qib": "1.45x",
       "sub_hni": "5.90x",
       "sub_retail": "2.61x"
+    },
+    {
+      "name": "Paptech Corp",
+      "type": "Mainboard",
+      "price_band": "₹100.08",
+      "price_upper": 100.08,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "22 Dec 2026",
+      "start_date": "22 Dec",
+      "last_filing_date": "22 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "+₹0.08",
+      "gmp_sources": []
+    },
+    {
+      "name": "Dasra Healthcare",
+      "type": "Mainboard",
+      "price_band": "₹180",
+      "price_upper": 180.0,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "22 Dec 2026",
+      "start_date": "22 Dec",
+      "last_filing_date": "22 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "-₹14",
+      "gmp_sources": []
+    },
+    {
+      "name": "Alps Digital Devices",
+      "type": "Mainboard",
+      "price_band": "₹118",
+      "price_upper": 118.0,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "22 Dec 2026",
+      "start_date": "22 Dec",
+      "last_filing_date": "22 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹0",
+      "gmp_sources": []
+    },
+    {
+      "name": "Meta Tech Ventures",
+      "type": "Mainboard",
+      "price_band": "₹61.6",
+      "price_upper": 61.6,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "22 Dec 2026",
+      "start_date": "22 Dec",
+      "last_filing_date": "22 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "-₹15.4",
+      "gmp_sources": []
+    },
+    {
+      "name": "Govindah Nutrition",
+      "type": "Mainboard",
+      "price_band": "₹142.4",
+      "price_upper": 142.4,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "18 Dec 2026",
+      "start_date": "18 Dec",
+      "last_filing_date": "18 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "-₹35.6",
+      "gmp_sources": []
+    },
+    {
+      "name": "Oravel Stays (Oyo)",
+      "type": "Mainboard",
+      "price_band": "₹13.5",
+      "price_upper": 13.5,
+      "gmp_rs": 0.0,
+      "gmp_percent": 0.0,
+      "date_range": "18 Dec 2026",
+      "start_date": "18 Dec",
+      "last_filing_date": "18 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "+₹0.5",
+      "gmp_sources": []
     }
   ]
 }
