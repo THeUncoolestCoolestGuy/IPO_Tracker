@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-22T16:31:22.745812+00:00",
+  "_cached_at": "2026-12-23T02:31:12.871314+00:00",
   "data": [
     {
       "name": "Oswal Cables",
@@ -134,8 +134,8 @@
       "date_range": "18 Dec - 22 Dec",
       "start_date": "18 Dec",
       "last_filing_date": "22 Dec",
-      "closing_today": true,
-      "status": "Open",
+      "closing_today": false,
+      "status": "Closed",
       "est_listing": "₹539 (0.00%)",
       "subscription": "108.72x",
       "ipo_size": "₹1100.00 Cr",
