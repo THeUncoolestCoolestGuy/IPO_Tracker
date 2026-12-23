@@ -832,5 +832,23 @@
     "registrar": "Link Intime",
     "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
     "notified_at": "2026-12-23T02:31:12.361598"
+  },
+  "anjalilabtech": {
+    "name": "Anjali Labtech Limited - IPO",
+    "registrar": "Link Intime",
+    "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    "notified_at": "2026-12-23T16:55:23.793639"
+  },
+  "metatechventures": {
+    "name": "META TECH VENTURES LIMITED",
+    "registrar": "KFin Technologies",
+    "portal_url": "https://ipostatus.kfintech.com",
+    "notified_at": "2026-12-23T16:56:23.370817"
+  },
+  "dasrahealthcare": {
+    "name": "DASRA HEALTHCARE LIMITED",
+    "registrar": "Bigshare Services",
+    "portal_url": "https://ipo.bigshareonline.com/IPO_Status.html",
+    "notified_at": "2026-12-23T16:56:31.857744"
   }
 }
