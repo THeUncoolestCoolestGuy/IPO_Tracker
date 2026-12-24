@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-23T16:55:13.136833+00:00",
+  "_cached_at": "2026-12-24T02:31:12.539544+00:00",
   "data": [
     {
       "name": "Transline Technologies",
@@ -68,7 +68,7 @@
       "date_range": "22 Dec - 24 Dec",
       "start_date": "22 Dec",
       "last_filing_date": "24 Dec",
-      "closing_today": false,
+      "closing_today": true,
       "status": "Open",
       "est_listing": "₹142 (0.00%)",
       "subscription": "2.59x",
@@ -90,7 +90,7 @@
       "date_range": "22 Dec - 24 Dec",
       "start_date": "22 Dec",
       "last_filing_date": "24 Dec",
-      "closing_today": false,
+      "closing_today": true,
       "status": "Open",
       "est_listing": "₹136 (0.00%)",
       "subscription": "1.01x",
@@ -112,7 +112,7 @@
       "date_range": "22 Dec - 24 Dec",
       "start_date": "22 Dec",
       "last_filing_date": "24 Dec",
-      "closing_today": false,
+      "closing_today": true,
       "status": "Open",
       "est_listing": "₹98 (0.00%)",
       "subscription": "0.27x",
