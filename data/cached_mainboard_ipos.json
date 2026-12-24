@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-24T07:18:30.244628+00:00",
+  "_cached_at": "2026-12-24T07:20:29.778120+00:00",
   "data": [
     {
       "name": "Sagar Defence Engineering",
@@ -22,9 +22,9 @@
         "IPOMaster"
       ],
       "ipo_size": "₹3,409.50 Cr",
-      "sub_qib": "0.04x",
-      "sub_hni": "0.57x",
-      "sub_retail": "1.59x"
+      "sub_qib": "0.14x",
+      "sub_hni": "0.58x",
+      "sub_retail": "1.62x"
     },
     {
       "name": "Krishna Buildspace",
@@ -48,8 +48,8 @@
       ],
       "ipo_size": "₹134.64 Cr",
       "sub_qib": "1.00x",
-      "sub_hni": "1.83x",
-      "sub_retail": "2.77x"
+      "sub_hni": "1.91x",
+      "sub_retail": "2.84x"
     },
     {
       "name": "Supreet Chemicals",
@@ -71,31 +71,31 @@
         "IPOGuideGMP",
         "IPOMaster"
       ],
-      "ipo_size": "₹400 Cr",
+      "ipo_size": "₹400.00 Cr",
       "sub_qib": "2.20x",
-      "sub_hni": "19.63x",
-      "sub_retail": "5.76x"
+      "sub_hni": "21.93x",
+      "sub_retail": "6.04x"
     },
     {
       "name": "Anjali Labtech",
       "type": "Mainboard",
       "price_band": "₹512 - ₹539",
       "price_upper": 539.0,
-      "gmp_rs": 271.12,
-      "gmp_percent": 50.3,
+      "gmp_rs": 271.0,
+      "gmp_percent": 50.28,
       "date_range": "18 Dec - 22 Dec",
       "start_date": "18 Dec",
       "last_filing_date": "22 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹810 (+50.30%)",
+      "est_listing": "₹810 (+50.28%)",
       "subscription": "103.27x",
       "lot_size": "27 Shares (₹14,553)",
       "source": "IPOGuide",
       "gmp_sources": [
         "IPOMaster"
       ],
-      "ipo_size": "₹1,100 Cr",
+      "ipo_size": "₹1,100.00 Cr",
       "sub_qib": "238.53x",
       "sub_hni": "127.41x",
       "sub_retail": "26.53x"
@@ -105,14 +105,14 @@
       "type": "Mainboard",
       "price_band": "₹404 - ₹425",
       "price_upper": 425.0,
-      "gmp_rs": 84.15,
-      "gmp_percent": 19.8,
+      "gmp_rs": 103.0,
+      "gmp_percent": 24.24,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹509 (+19.80%)",
+      "est_listing": "₹528 (+24.24%)",
       "subscription": "64.76x",
       "lot_size": "35 Shares (₹14,875)",
       "source": "IPOGuide",
@@ -129,14 +129,14 @@
       "type": "Mainboard",
       "price_band": "₹145 - ₹153",
       "price_upper": 153.0,
-      "gmp_rs": 13.01,
-      "gmp_percent": 8.5,
+      "gmp_rs": 6.5,
+      "gmp_percent": 4.25,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹166 (+8.50%)",
+      "est_listing": "₹159.5 (+4.25%)",
       "subscription": "9.69x",
       "lot_size": "90 Shares (₹13,770)",
       "source": "IPOGuide",
@@ -167,7 +167,7 @@
       "gmp_sources": [
         "IPOMaster"
       ],
-      "ipo_size": "₹418 Cr",
+      "ipo_size": "₹418.00 Cr",
       "sub_qib": "2.14x",
       "sub_hni": "1.53x",
       "sub_retail": "0.36x"
@@ -177,14 +177,14 @@
       "type": "Mainboard",
       "price_band": "₹774 - ₹819",
       "price_upper": 819.0,
-      "gmp_rs": 31.12,
-      "gmp_percent": 3.8,
+      "gmp_rs": 22.0,
+      "gmp_percent": 2.69,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹850 (+3.80%)",
+      "est_listing": "₹841 (+2.69%)",
       "subscription": "8.55x",
       "lot_size": "18 Shares (₹14,742)",
       "source": "IPOGuide",
@@ -201,14 +201,14 @@
       "type": "Mainboard",
       "price_band": "₹104 - ₹110",
       "price_upper": 110.0,
-      "gmp_rs": 1.98,
-      "gmp_percent": 1.8,
+      "gmp_rs": 1.5,
+      "gmp_percent": 1.36,
       "date_range": "16 Dec - 18 Dec",
       "start_date": "16 Dec",
       "last_filing_date": "18 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹112 (+1.80%)",
+      "est_listing": "₹111.5 (+1.36%)",
       "subscription": "2.31x",
       "lot_size": "136 Shares (₹14,960)",
       "source": "IPOGuide",
@@ -225,21 +225,21 @@
       "type": "Mainboard",
       "price_band": "₹68 - ₹72",
       "price_upper": 72.0,
-      "gmp_rs": -1.01,
-      "gmp_percent": -1.4,
+      "gmp_rs": 1.5,
+      "gmp_percent": 2.08,
       "date_range": "16 Dec - 18 Dec",
       "start_date": "16 Dec",
       "last_filing_date": "18 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹71 (-1.40%)",
+      "est_listing": "₹73.5 (+2.08%)",
       "subscription": "7.48x",
       "lot_size": "208 Shares (₹14,976)",
       "source": "IPOGuide",
       "gmp_sources": [
         "IPOMaster"
       ],
-      "ipo_size": "₹425 Cr",
+      "ipo_size": "₹425.00 Cr",
       "sub_qib": "3.23x",
       "sub_hni": "16.75x",
       "sub_retail": "6.30x"
@@ -471,7 +471,7 @@
       "lot_size": "141 Shares (₹14,946)",
       "source": "IPOGuide",
       "gmp_sources": [],
-      "ipo_size": "₹435 Cr"
+      "ipo_size": "₹435.00 Cr"
     },
     {
       "name": "Shriram Food Industry",
