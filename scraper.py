@@ -1387,6 +1387,128 @@ def fetch_mainboard_ipos_ipomaster() -> List[Dict]:
     return reconciled
 
 
+def fetch_mainboard_ipos_alphave() -> List[Dict]:
+    """
+    Scrape live Mainboard IPOs & 20-minute unofficial GMP quotes from Alphave
+    (https://www.alphave.in/ipo/gmp). Parses both Active/Open (Table 0) and Upcoming (Table 1)
+    tables while strictly filtering out SME / InvIT / REIT / NCD issues.
+    """
+    url = "https://www.alphave.in/ipo/gmp"
+    headers = {
+        "User-Agent": USER_AGENTS[0],
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Referer": "https://www.google.com/",
+    }
+    timeout = getattr(Config, "SCRAPER_TIMEOUT", 20)
+    results: List[Dict] = []
+
+    try:
+        resp = requests.get(url, headers=headers, timeout=timeout)
+        if resp.status_code != 200:
+            logger.warning(f"Alphave returned HTTP {resp.status_code}")
+            return []
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for table in soup.find_all("table"):
+            rows = table.find_all("tr")
+            if len(rows) < 2:
+                continue
+            hdrs = [_clean_text(c.get_text(" ", strip=True)).lower() for c in rows[0].find_all(["th", "td"])]
+            if not (any("company" in h for h in hdrs) and any("gmp" in h for h in hdrs) and any("price" in h for h in hdrs)):
+                continue
+
+            def _acol(names: tuple[str, ...], default: int) -> int:
+                for n in names:
+                    for i, h in enumerate(hdrs):
+                        if n in h:
+                            return i
+                return default
+
+            i_name = _acol(("company", "ipo"), 0)
+            i_dates = _acol(("bidding date", "issue date", "date"), 1)
+            i_price = _acol(("price band", "price"), 2)
+            i_min = _acol(("min invest", "lot"), 3)
+            i_size = _acol(("issue size", "size"), 4)
+            i_gmp = _acol(("gmp",), 5)
+            i_sub = _acol(("subscription", "sub"), -1)
+
+            for row in rows[1:]:
+                cells = [_clean_text(c.get_text(" ", strip=True)) for c in row.find_all(["td", "th"])]
+                if len(cells) <= max(i_name, i_price, i_gmp):
+                    continue
+                raw_name = cells[i_name]
+                if re.search(r"\b(?:sme|emerge|invit|reit|ncd)\b", raw_name, re.IGNORECASE) and "mainboard" not in raw_name.lower():
+                    continue
+                clean_name = _strip_common_ipo_name(raw_name)
+                if not clean_name:
+                    continue
+
+                raw_dates = cells[i_dates] if 0 <= i_dates < len(cells) else ""
+                range_m = re.search(
+                    r"(\d{1,2}\s+[A-Za-z]{3,9}\s*[–\-→]+\s*\d{1,2}\s+[A-Za-z]{3,9}(?:\s+20\d{2})?)",
+                    raw_dates,
+                    re.IGNORECASE,
+                )
+                start_d, end_d = _parse_dates(range_m.group(1) if range_m else raw_dates)
+                date_range = f"{start_d} - {end_d}" if start_d != "TBA" else "TBA"
+
+                raw_price = cells[i_price] if 0 <= i_price < len(cells) else ""
+                price_val = _parse_price_band(raw_price)
+                price_band_fmt = _format_price_band_str(raw_price, price_val)
+
+                lot_cell = cells[i_min] if 0 <= i_min < len(cells) else ""
+                sh_m = re.search(r"([\d,]+)\s*sh", lot_cell, re.IGNORECASE)
+                amt_m = re.search(r"(₹[\d,]+)", lot_cell)
+                if sh_m and amt_m:
+                    lot_size_str = f"{sh_m.group(1)} Shares ({amt_m.group(1)})"
+                elif sh_m:
+                    lot_size_str = f"{sh_m.group(1)} Shares"
+                else:
+                    lot_size_str = ""
+
+                if is_sme_or_excluded_ipo(clean_name, lot_size=lot_size_str, price_upper=price_val):
+                    continue
+
+                size_raw = cells[i_size] if 0 <= i_size < len(cells) else ""
+                ipo_size = size_raw if "cr" in size_raw.lower() else ""
+
+                gmp_cell = cells[i_gmp].replace("\u2212", "-")
+                pct_m = re.search(r"([+-]?\s*\d+(?:\.\d+)?)\s*%", gmp_cell)
+                gmp_pct = float(re.sub(r"\s+", "", pct_m.group(1))) if pct_m else 0.0
+                prefix_gmp = gmp_cell.split("%")[0]
+                # Remove trailing pct token inside prefix (e.g. '₹15 + 10.6 ')
+                rs_part = re.match(r"^\s*([+-]?\s*₹?\s*[+-]?\d+(?:\.\d+)?)", prefix_gmp)
+                gmp_rs = _parse_currency(rs_part.group(1)) if rs_part else 0.0
+                if gmp_pct == 0.0 and price_val > 0 and gmp_rs != 0.0:
+                    gmp_pct = round((gmp_rs / price_val) * 100, 2)
+
+                sub_raw = cells[i_sub] if (0 <= i_sub < len(cells)) else ""
+                sub_m = re.search(r"(\d+(?:\.\d+)?)\s*[x×]", sub_raw, re.IGNORECASE)
+                subscription = f"{float(sub_m.group(1)):.2f}x" if sub_m else ""
+
+                results.append(_recompute_ipo_status_and_closing({
+                    "name": clean_name,
+                    "type": "Mainboard",
+                    "price_band": price_band_fmt,
+                    "price_upper": price_val,
+                    "gmp_rs": gmp_rs,
+                    "gmp_percent": gmp_pct,
+                    "date_range": date_range,
+                    "start_date": start_d,
+                    "last_filing_date": end_d,
+                    "closing_today": False,
+                    "status": "Upcoming",
+                    "est_listing": f"₹{price_val + gmp_rs:g} ({gmp_pct:+.2f}%)" if price_val else "",
+                    "subscription": subscription,
+                    "ipo_size": ipo_size,
+                    "lot_size": lot_size_str,
+                    "source": "Alphave",
+                }))
+    except Exception as e:
+        logger.debug(f"Alphave fetch notice: {e}")
+
+    return results
+
+
 def _canonical_ipo_key(name: str) -> str:
     """
     Build a canonical lowercase alphanumeric key for cross-source IPO matching.
@@ -1507,18 +1629,20 @@ def get_all_mainboard_ipos() -> List[Dict]:
 
     cache_file = Config.DATA_DIR / "cached_mainboard_ipos.json"
 
-    # Fetch all 5 live IPO sources + live category subscription breakdown concurrently
+    # Fetch all 6 live IPO sources + live category subscription breakdown concurrently
     source_results: Dict[str, List[Dict]] = {
         "IPOGuide": [],
+        "Alphave": [],
         "IPOMaster": [],
         "IPOGuru": [],
         "InvestorGain": [],
         "IPOWatch": [],
     }
     sub_breakdown: Dict[str, Dict[str, str]] = {}
-    with ThreadPoolExecutor(max_workers=6) as executor:
+    with ThreadPoolExecutor(max_workers=7) as executor:
         futures = {
             "IPOGuide": executor.submit(fetch_mainboard_ipos_ipoguide),
+            "Alphave": executor.submit(fetch_mainboard_ipos_alphave),
             "IPOMaster": executor.submit(fetch_mainboard_ipos_ipomaster),
             "InvestorGain": executor.submit(fetch_mainboard_ipos_investorgain),
             "IPOGuru": executor.submit(fetch_mainboard_ipos_ipoguru),
@@ -1536,10 +1660,11 @@ def get_all_mainboard_ipos() -> List[Dict]:
         except Exception as e:
             logger.debug(f"Subscription breakdown future error: {e}")
 
-    # Ordered reconciliation: IPOGuide & IPOMaster lead with live unofficial GMP, true dates & full bands;
+    # Ordered reconciliation: IPOGuide, Alphave & IPOMaster lead with live unofficial GMP, true dates & full bands;
     # IPOGuru, InvestorGain & IPOWatch enrich upcoming breadth, lot sizes & live subscription.
     ipos = _reconcile_ipo_lists([
         ("IPOGuide", source_results["IPOGuide"]),
+        ("Alphave", source_results["Alphave"]),
         ("IPOMaster", source_results["IPOMaster"]),
         ("IPOGuru", source_results["IPOGuru"]),
         ("InvestorGain", source_results["InvestorGain"]),

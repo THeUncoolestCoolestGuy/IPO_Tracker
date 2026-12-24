@@ -19,6 +19,7 @@
       "source": "IPOGuide",
       "gmp_sources": [
         "IPOGuideGMP",
+        "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹3,409.50 Cr",
@@ -44,6 +45,7 @@
       "source": "IPOGuide",
       "gmp_sources": [
         "IPOGuideGMP",
+        "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹134.64 Cr",
@@ -69,6 +71,7 @@
       "source": "IPOGuide",
       "gmp_sources": [
         "IPOGuideGMP",
+        "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹400.00 Cr",
@@ -93,6 +96,7 @@
       "lot_size": "27 Shares (₹14,553)",
       "source": "IPOGuide",
       "gmp_sources": [
+        "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹1,100.00 Cr",
@@ -117,9 +121,10 @@
       "lot_size": "35 Shares (₹14,875)",
       "source": "IPOGuide",
       "gmp_sources": [
+        "Alphave",
         "IPOMaster"
       ],
-      "ipo_size": "₹3,672.80 Cr",
+      "ipo_size": "₹3.67K Cr",
       "sub_qib": "178.00x",
       "sub_hni": "46.57x",
       "sub_retail": "7.84x"
@@ -141,6 +146,7 @@
       "lot_size": "90 Shares (₹13,770)",
       "source": "IPOGuide",
       "gmp_sources": [
+        "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹293.02 Cr",
@@ -189,6 +195,7 @@
       "lot_size": "18 Shares (₹14,742)",
       "source": "IPOGuide",
       "gmp_sources": [
+        "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹306.72 Cr",
@@ -489,7 +496,7 @@
       "lot_size": "260 Shares (₹14,820)",
       "source": "IPOGuide",
       "gmp_sources": [],
-      "ipo_size": "₹150.43 Cr"
+      "ipo_size": "₹150.48 Cr"
     },
     {
       "name": "Transline Technologies",
@@ -508,6 +515,7 @@
       "source": "IPOGuide",
       "gmp_sources": [
         "IPOGuideGMP",
+        "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹429.07 Cr"

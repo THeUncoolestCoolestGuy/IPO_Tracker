@@ -703,6 +703,32 @@ def run_all_tests() -> TestResultTracker:
             )
             tracker.record(g8, "IPOMaster /ipo-gmp & Mainboard Arrow-Date Parsing + SME Filter", im_ok)
 
+        # Alphave /ipo/gmp 20-min Live GMP, Subscription (Unicode ×) & Mainboard/SME Filtering
+        from scraper import fetch_mainboard_ipos_alphave
+        mock_alphave_html = """
+        <table>
+          <tr><th>Company</th><th>Bidding dates</th><th>Price band</th><th>Min invest</th><th>Issue size</th><th>GMP ⓘ</th><th>Subscription</th><th></th></tr>
+          <tr><td>Supreet Chemicals Limited Mainboard SUPREET</td><td>22 Dec – 24 Dec Closing today Lists 30 Dec</td><td>₹134–142</td><td>₹14,910 105 sh / lot</td><td>₹423.88 Cr</td><td>₹15 + 10.6 %</td><td>8.422 ×</td><td>View α</td></tr>
+          <tr><td>Maharaja Polyfab SME MAHARAJA</td><td>22 Dec – 24 Dec Closing today</td><td>₹84–84</td><td>₹2,68,800 3200 sh · 2 lots</td><td>—</td><td>₹10 + 11.9 %</td><td>1.222 ×</td><td>View α</td></tr>
+        </table>
+        """
+        mock_av_resp = MagicMock()
+        mock_av_resp.status_code = 200
+        mock_av_resp.text = mock_alphave_html
+        with patch("requests.get", return_value=mock_av_resp):
+            av_res = fetch_mainboard_ipos_alphave()
+            av_ok = (
+                len(av_res) == 1
+                and av_res[0]["name"] == "Supreet Chemicals"
+                and av_res[0]["gmp_rs"] == 15.0
+                and av_res[0]["gmp_percent"] == 10.6
+                and av_res[0]["subscription"] == "8.42x"
+                and av_res[0]["lot_size"] == "105 Shares (₹14,910)"
+                and av_res[0]["start_date"] == "22 Dec"
+                and av_res[0]["last_filing_date"] == "24 Dec"
+            )
+            tracker.record(g8, "Alphave /ipo/gmp 20-Min Live GMP, Unicode Sub & SME Guard", av_ok)
+
         # IPOGuru /mainboard-ipos Header-Driven Parse Without GMP Column + FAQ Ignore
         mock_guru_no_gmp = """
         <table>
@@ -878,6 +904,7 @@ def run_all_tests() -> TestResultTracker:
         # 5. Multi-source Failovers & Cross-Source Reconciliation (SEBI Blanking Resilience)
         mock_guru_failover = [{"name": "Guru Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 18.0, "price_band": "₹300"}]
         with patch("scraper.fetch_mainboard_ipos_ipoguide", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_alphave", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipomaster", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=[]), \
@@ -889,6 +916,7 @@ def run_all_tests() -> TestResultTracker:
 
         mock_secondary_data = [{"name": "InvestorGain Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 20.0, "price_band": "₹500"}]
         with patch("scraper.fetch_mainboard_ipos_ipoguide", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_alphave", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipomaster", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=[]), \
@@ -958,6 +986,7 @@ def run_all_tests() -> TestResultTracker:
             ]
         }
         with patch("scraper.fetch_mainboard_ipos_ipoguide", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_alphave", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipomaster", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=[]), \
