@@ -403,6 +403,14 @@ def run_all_tests() -> TestResultTracker:
 
         # 3:30 PM Single Daily Reminder schedule & unified dispatch key check
         tracker.record(g4, "Schedule Config: Single Reminder Default ('15:30')", getattr(Config, "REMINDER_SCHEDULE_TIME", "") == "15:30")
+        wf_yml = Path(__file__).parent / ".github" / "workflows" / "ipo_alerts.yml"
+        wf_text = wf_yml.read_text(encoding="utf-8") if wf_yml.exists() else ""
+        wf_guard_ok = (
+            "[ \"$TOTAL_MIN\" -lt 570 ] || [ \"$TOTAL_MIN\" -gt 645 ]" in wf_text
+            and "'55 6 * * *'" not in wf_text
+            and "'55 9 * * *'" in wf_text
+        )
+        tracker.record(g4, "GitHub Workflow Blocks Legacy 12:30 PM Webhook & Enforces 3:30 PM Window", wf_guard_ok)
         with patch("tracker.get_all_mainboard_ipos", return_value=[{"name": "Closing Afternoon Corp", "price_band": "₹500", "price_upper": 500.0, "gmp_rs": 120.0, "gmp_percent": 24.0, "start_date": yesterday_str, "last_filing_date": today_str, "closing_today": True, "status": "Open", "sub_qib": "1.2x", "sub_hni": "15.0x", "sub_retail": "8.4x"}]), \
              patch("subscriber_manager.process_incoming_telegram_updates"), \
              patch("allotment_tracker.check_and_notify_new_allotments"), \
@@ -606,6 +614,118 @@ def run_all_tests() -> TestResultTracker:
             )
             tracker.record(g8, "IPOWatch 6-Col GMP-Removed Drift (No Fake 100% GMP, Excludes InvIT)", iw6_ok)
 
+        # IPOWatch Post-SEBI 'List Date' Archive Table Guard (must not fake Closing Today for Listed SMEs)
+        mock_ipowatch_listdate = """
+        <table>
+          <tr><th>Company</th><th>List Date</th><th>Issue Price</th><th>List Price</th><th>List Gain</th><th>Returns</th></tr>
+          <tr><td>Harit Industries</td><td>24 Dec 2026</td><td>₹114</td><td>₹114</td><td>₹0</td><td>0.00%</td></tr>
+        </table>
+        """
+        mock_resp_iw_ld = MagicMock()
+        mock_resp_iw_ld.status_code = 200
+        mock_resp_iw_ld.text = mock_ipowatch_listdate
+        with patch("requests.get", return_value=mock_resp_iw_ld):
+            iw_ld_res = fetch_mainboard_ipos_ipowatch()
+            tracker.record(g8, "IPOWatch Post-IPO 'List Date' Table Excluded Safely", iw_ld_res == [])
+
+        # IPOGuide /mainboard-ipo.php + /gmp.php Live Unofficial GMP & Timestamp Safety
+        from scraper import fetch_mainboard_ipos_ipoguide, fetch_mainboard_ipos_ipomaster
+        mock_ig_mb = """
+        <table>
+          <tr><th>Company Name</th><th>Open Date</th><th>Close Date</th><th>Price Band</th><th>Live CMP</th><th>Lot Size</th><th>Subscription</th><th>Rating</th><th>Status</th></tr>
+          <tr><td>Supreet Chemicals Limited CLOSING TODAY</td><td>22 Dec 2026</td><td>24 Dec 2026</td><td>₹134 – ₹142</td><td>-</td><td>105</td><td>5.71x</td><td>Pending</td><td>CLOSING TODAY</td></tr>
+        </table>
+        """
+        mock_ig_gmp = """
+        <table>
+          <tr><th>IPO / Company</th><th>Price Band</th><th>GMP &amp; Est. Gain (%)</th><th>Est. Listing Price</th><th>Lot Size</th><th>Est. Profit/Lot</th></tr>
+          <tr><td>Supreet Chemicals Limited CLOSING TODAY</td><td>₹134 – ₹142</td><td>₹15 +10.56% 24 Dec, 09:34</td><td>₹157</td><td>105</td><td>₹1,575</td></tr>
+          <tr><td>Maharaja Polyfab Limited (BSE SME) CLOSING TODAY</td><td>₹84</td><td>₹20 +23.81% 24 Dec, 09:37</td><td>₹104</td><td>1,600</td><td>₹32,000</td></tr>
+          <tr><td>Negative GMP Mainboard DRAFT</td><td>₹190 – ₹200</td><td>−₹5 (-2.50%) 24 Dec, 09:35</td><td>₹195</td><td>70</td><td>-₹350</td></tr>
+        </table>
+        """
+        def _mock_ipoguide_get(url, *args, **kwargs):
+            resp = MagicMock()
+            resp.status_code = 200
+            resp.text = mock_ig_gmp if "gmp.php" in url else mock_ig_mb
+            return resp
+        with patch("requests.get", side_effect=_mock_ipoguide_get):
+            gd_res = fetch_mainboard_ipos_ipoguide()
+            gd_names = [x["name"] for x in gd_res]
+            supreet_gd = next((x for x in gd_res if "Supreet" in x["name"]), {})
+            neg_gd = next((x for x in gd_res if "Negative" in x["name"]), {})
+            gd_ok = (
+                "Maharaja Polyfab" not in " ".join(gd_names)
+                and supreet_gd.get("gmp_rs") == 15.0
+                and supreet_gd.get("gmp_percent") == 10.56
+                and supreet_gd.get("start_date") == "22 Dec"
+                and supreet_gd.get("last_filing_date") == "24 Dec"
+                and supreet_gd.get("subscription") == "5.71x"
+                and neg_gd.get("gmp_rs") == -5.0
+                and neg_gd.get("gmp_percent") == -2.5
+            )
+            tracker.record(g8, "IPOGuide /gmp.php + /mainboard-ipo.php Live GMP & Anti-SME Guard", gd_ok)
+
+        # IPOMaster /ipo-gmp + /all-ipos?type=mainboard Arrow Dates & Unofficial GMP
+        mock_im_gmp = """
+        <table>
+          <tr><th>IPO</th><th>GMP</th><th>GMP %</th><th>Est. listing</th><th>Gain / lot</th><th>Subs.</th><th>Price</th><th>Size</th><th>Dates</th></tr>
+          <tr><td>Conceptia Technologies IPO SME NSE</td><td>₹20</td><td>+24.69%</td><td>₹101</td><td>₹32,000</td><td>—</td><td>₹81</td><td>₹21.07 Cr</td><td>28 Dec – 30 Dec 2026</td></tr>
+          <tr><td>Supreet Chemicals IPO Mainboard BSE,NSE</td><td>₹12</td><td>+8.45%</td><td>₹154</td><td>+₹1,260</td><td>7.42x</td><td>₹142</td><td>₹400.00 Cr</td><td>22 Dec → 24 Dec 2026</td></tr>
+        </table>
+        """
+        mock_im_mb = """
+        <table>
+          <tr><th>Company</th><th>Dates</th><th>Price band</th><th>Issue size</th><th>Subs.</th><th>GMP / Listing</th><th>Status</th></tr>
+          <tr><td>Supreet Chemicals IPO Mainboard BSE,NSE · Chemicals</td><td>22 Dec → 24 Dec 2026</td><td>₹134–142</td><td>₹400 Cr</td><td>7.42x</td><td>+8.5% GMP</td><td>Closes today</td></tr>
+        </table>
+        """
+        def _mock_ipomaster_get(url, *args, **kwargs):
+            resp = MagicMock()
+            resp.status_code = 200
+            if "ipo-gmp" in url:
+                resp.text = mock_im_gmp
+            elif "all-ipos" in url:
+                resp.text = mock_im_mb
+            else:
+                resp.text = "<html></html>"
+            return resp
+        with patch("requests.get", side_effect=_mock_ipomaster_get):
+            im_res = fetch_mainboard_ipos_ipomaster()
+            im_ok = (
+                len(im_res) == 1
+                and im_res[0]["name"] == "Supreet Chemicals"
+                and im_res[0]["price_band"] == "₹134 - ₹142"
+                and im_res[0]["gmp_rs"] == 12.0
+                and im_res[0]["gmp_percent"] == 8.45
+                and im_res[0]["start_date"] == "22 Dec"
+                and im_res[0]["last_filing_date"] == "24 Dec"
+            )
+            tracker.record(g8, "IPOMaster /ipo-gmp & Mainboard Arrow-Date Parsing + SME Filter", im_ok)
+
+        # IPOGuru /mainboard-ipos Header-Driven Parse Without GMP Column + FAQ Ignore
+        mock_guru_no_gmp = """
+        <table>
+          <tr><th>IPO</th><th>Dates</th><th>Price band</th><th>Lot size</th><th>Issue size</th><th>Subscribed</th></tr>
+          <tr><td>Sagar Defence Engineering IPO Closes today BSE, NSE</td><td>22 Dec – 24 Dec 2026</td><td>₹93 – 98</td><td>153 shares ₹14,994</td><td>₹3,409.5 Cr</td><td>0.5x</td></tr>
+        </table>
+        """
+        mock_guru_faq = "<table><tr><th>Question</th><th>GMP</th><th>IPO analysis</th></tr><tr><td>Where does it come from?</td><td>Private</td><td>Bids</td></tr></table>"
+        def _mock_guru_nogmp_get(url, *args, **kwargs):
+            resp = MagicMock()
+            resp.status_code = 200
+            resp.text = mock_guru_no_gmp if "mainboard-ipos" in url else mock_guru_faq
+            return resp
+        with patch("requests.get", side_effect=_mock_guru_nogmp_get), patch("scraper.Config.IPOGURU_API_KEY", ""):
+            gr_ng = fetch_mainboard_ipos_ipoguru()
+            gr_ng_ok = (
+                len(gr_ng) == 1
+                and gr_ng[0]["name"] == "Sagar Defence Engineering"
+                and gr_ng[0]["price_band"] == "₹93 - ₹98"
+                and gr_ng[0]["subscription"] == "0.5x"
+            )
+            tracker.record(g8, "IPOGuru /mainboard-ipos Survives Missing GMP Column & Ignores FAQ", gr_ng_ok)
+
         # 2. InvestorGain Parsing: SME/SMEU/SMEO Exclusion, Repeat Header Skip, Sub & Negative GMP
         mock_ig_html = """
         <table>
@@ -757,7 +877,9 @@ def run_all_tests() -> TestResultTracker:
 
         # 5. Multi-source Failovers & Cross-Source Reconciliation (SEBI Blanking Resilience)
         mock_guru_failover = [{"name": "Guru Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 18.0, "price_band": "₹300"}]
-        with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
+        with patch("scraper.fetch_mainboard_ipos_ipoguide", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_ipomaster", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=[]), \
              patch("scraper.fetch_live_subscription_breakdown", return_value={}), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=mock_guru_failover), \
@@ -766,7 +888,9 @@ def run_all_tests() -> TestResultTracker:
             tracker.record(g8, "Multi-Source Failover: Survives with IPOGuru Only", len(res_tier2) == 1 and res_tier2[0]["name"] == "Guru Failover")
 
         mock_secondary_data = [{"name": "InvestorGain Failover", "start_date": "15 Oct", "last_filing_date": "19 Oct", "status": "Open", "gmp_percent": 20.0, "price_band": "₹500"}]
-        with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
+        with patch("scraper.fetch_mainboard_ipos_ipoguide", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_ipomaster", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=[]), \
              patch("scraper.fetch_live_subscription_breakdown", return_value={}), \
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=mock_secondary_data), \
@@ -802,6 +926,8 @@ def run_all_tests() -> TestResultTracker:
         canon_ok = (
             _canonical_ipo_key("TMC Transformers India") == _canonical_ipo_key("Tmc Transformers (India)")
             and _canonical_ipo_key("Mehta Hitech") == _canonical_ipo_key("Mehta Hitech Industries")
+            and _canonical_ipo_key("Oravel Stays (OYO)") == _canonical_ipo_key("Oravel Stays (OYO")
+            and _canonical_ipo_key("Gujarat Victory Forging") == _canonical_ipo_key("Gujarat Victory Forgings")
         )
         tracker.record(g8, "Canonical IPO Name Matching Across Sources", canon_ok)
 
@@ -831,7 +957,9 @@ def run_all_tests() -> TestResultTracker:
                 {"name": "Bonfiglioli Transmissions", "start_date": "15 Oct", "last_filing_date": today_str, "status": "Upcoming", "gmp_percent": 22.2, "price_band": "₹586"}
             ]
         }
-        with patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
+        with patch("scraper.fetch_mainboard_ipos_ipoguide", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_ipomaster", return_value=[]), \
+             patch("scraper.fetch_mainboard_ipos_ipowatch", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_ipoguru", return_value=[]), \
              patch("scraper.fetch_mainboard_ipos_investorgain", return_value=[]), \
              patch("scraper.fetch_live_subscription_breakdown", return_value={}), \

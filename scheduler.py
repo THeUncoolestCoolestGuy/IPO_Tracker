@@ -2,7 +2,8 @@
 Scheduler daemon for IPO Tracker & GMP Alert System.
 Runs continuously in background and triggers:
   - 8:00 AM IST: Morning Check
-  - 12:30 PM IST: Reminder Check
+  - 3:30 PM IST: Single Reminder Check
+  - 10:00 PM IST: Nightly Allotment Check
 """
 
 import sys

@@ -1,6 +1,6 @@
 """
 Tracker engine for filtering high-GMP IPOs and building alert messages.
-Orchestrates the 8:00 AM IST Morning Alert, 12:30 PM IST Reminder Alert,
+Orchestrates the 8:00 AM IST Morning Alert, 3:30 PM IST Single Reminder Alert,
 and 10:00 PM IST Nightly Allotment Check.
 Prioritizes GMP > 15% at the top, and displays 10% - 15% at the end.
 """
@@ -429,7 +429,7 @@ def format_morning_alert(active_ipos: List[Dict], upcoming_ipos: Optional[List[D
 
 def format_reminder_alert(ipos: List[Dict]) -> Tuple[str, bool]:
     """
-    Format clean, IPO Ji-style 12:30 PM IST Reminder Alert.
+    Format clean, IPO Ji-style 3:30 PM IST Reminder Alert.
     Prioritizes IPOs closing TODAY or currently OPEN.
     Returns (message_text, has_urgent_closing_today).
     """

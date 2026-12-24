@@ -97,7 +97,17 @@ jobs:
 
           # PATH 1: Triggered via external Webhook (cron-job.org)
           if [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            HOUR=$(date -u +%H)
+            MIN=$(date -u +%M)
+            TOTAL_MIN=$((10#$HOUR * 60 + 10#$MIN))
             if [ "$EVENT_ACTION" = "reminder_check" ] || [ "$EVENT_ACTION" = "afternoon_reminder_check" ]; then
+              # Guard against stale legacy 12:30 PM IST external webhooks:
+              # Only dispatch during the 3:00 PM – 4:15 PM IST window (09:30–10:45 UTC => 570..645).
+              if [ "$TOTAL_MIN" -lt 570 ] || [ "$TOTAL_MIN" -gt 645 ]; then
+                echo "⚠️ IGNORED: Reminder webhook fired outside 3:00–4:15 PM IST window (UTC $HOUR:$MIN)."
+                echo "Waiting for the single 3:30 PM IST reminder window instead of sending at 12:30 PM."
+                exit 0
+              fi
               echo "🚀 Executing 3:30 PM Reminder Check (via Webhook)..."
               python main.py --run-reminder --skip-if-already-dispatched
             elif [ "$EVENT_ACTION" = "allotment_check" ] || [ "$EVENT_ACTION" = "nightly_allotment_check" ]; then

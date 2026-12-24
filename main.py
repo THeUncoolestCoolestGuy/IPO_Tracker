@@ -77,7 +77,7 @@ def test_notification():
         "Your IPO alert service is connected successfully!\n"
         "You will receive daily updates:\n"
         "• <b>08:00 AM:</b> Morning Alert (GMP > 15%)\n"
-        "• <b>12:30 PM:</b> Reminder Alert (IPOs closing today)\n"
+        "• <b>03:30 PM:</b> Reminder Alert (IPOs closing today)\n"
         "• <b>10:00 PM:</b> Nightly Allotment Declaration Alert"
     )
     results = dispatch_alert(test_msg)
@@ -262,7 +262,7 @@ def main():
         list_current_ipos()
         print("Quick Commands:")
         print("  python main.py --run-now --dry-run      : Test morning alert without sending SMS")
-        print("  python main.py --run-reminder --dry-run : Test 12:30 PM reminder without sending SMS")
+        print("  python main.py --run-reminder --dry-run : Test 3:30 PM reminder without sending SMS")
         print("  python main.py --check-allotment        : Scan registrars for newly declared IPO allotments (10:00 PM)")
         print("  python main.py --admin-report           : Send daily subscriber update report to Admin")
         print("  python main.py --check-pan --pans <PANS>: Check allotment status for single/multiple PANs")
