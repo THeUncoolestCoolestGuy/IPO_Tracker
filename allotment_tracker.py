@@ -1,8 +1,9 @@
 """
 Allotment Tracker Engine for Indian IPOs.
-Monitors Link Intime, KFintech, and Bigshare for newly declared allotments.
+Monitors Link Intime, KFintech, Bigshare, Maashitla, and Skyline for newly declared allotments.
 Maintains state in data/notified_allotments.json to prevent duplicate notifications.
-Auto-checks registered subscriber PANs for captcha-free registrars (KFintech).
+Auto-checks registered subscriber PANs across all CAPTCHA-free registrars
+(KFintech, Bigshare, Maashitla, Skyline).
 """
 
 import sys
@@ -89,9 +90,10 @@ def format_allotment_alert(ipo: Dict) -> str:
         ""
     ]
 
-    if registrar == "KFin Technologies":
+    from pan_checker import CAPTCHA_FREE_REGISTRARS
+    if registrar in CAPTCHA_FREE_REGISTRARS:
         lines.append("🤖 <b>Automated PAN Check:</b>")
-        lines.append("This IPO has <b>NO CAPTCHA</b>. Registered subscriber PANs are auto-checked now!")
+        lines.append(f"This IPO has <b>NO CAPTCHA</b> on {registrar}. Registered subscriber PANs are auto-checked now!")
         lines.append("To check your PAN anytime, reply: <code>/check</code> or <code>/pan &lt;PAN&gt;</code>")
     else:
         lines.append(f"⚠️ <i>Note: {registrar} enforces image CAPTCHA verification.")
@@ -215,7 +217,7 @@ def check_and_notify_new_allotments(dry_run: bool = False, force_check: bool = F
 
     from notifiers.telegram_notifier import TelegramNotifier
     from subscriber_manager import load_subscribers_registry
-    from pan_checker import batch_check_pans, format_allotment_report
+    from pan_checker import CAPTCHA_FREE_REGISTRARS, batch_check_pans, format_allotment_report
 
     tg_notifier = TelegramNotifier()
     subscribers = load_subscribers_registry()
@@ -231,8 +233,8 @@ def check_and_notify_new_allotments(dry_run: bool = False, force_check: bool = F
             dispatch_results = dispatch_alert(alert_msg)
             results.append(dispatch_results)
 
-        if ipo.get("registrar") == "KFin Technologies":
-            logger.info(f"Checking registered PANs for KFintech IPO: {ipo['name']}...")
+        if ipo.get("registrar") in CAPTCHA_FREE_REGISTRARS:
+            logger.info(f"Checking registered PANs for {ipo.get('registrar')} IPO: {ipo['name']}...")
             for chat_id, user_data in subscribers.items():
                 if user_data.get("status") in ("blocked", "inactive"):
                     continue
@@ -313,9 +315,10 @@ def get_active_allotment_pipeline(max_days_ago: int = 6) -> Dict[str, List[Dict[
                 pass
 
     from allotment_scraper import get_all_live_allotments
+    from pan_checker import CAPTCHA_FREE_REGISTRARS
     all_live = get_all_live_allotments()
 
-    kfin_ready = []
+    direct_ready = []
     captcha_live = []
     pending = []
 
@@ -325,15 +328,16 @@ def get_active_allotment_pipeline(max_days_ago: int = 6) -> Dict[str, List[Dict[
             matched_copy = dict(matched)
             matched_copy["days_ago"] = ipo["days_ago"]
             matched_copy["last_filing_date"] = ipo["last_filing_date"]
-            if matched.get("registrar") == "KFin Technologies":
-                kfin_ready.append(matched_copy)
+            if matched.get("registrar") in CAPTCHA_FREE_REGISTRARS:
+                direct_ready.append(matched_copy)
             else:
                 captcha_live.append(matched_copy)
         else:
             pending.append(ipo)
 
     return {
-        "kfin_ready": kfin_ready,
+        "direct_ready": direct_ready,
+        "kfin_ready": direct_ready,
         "captcha_live": captcha_live,
         "pending": pending
     }

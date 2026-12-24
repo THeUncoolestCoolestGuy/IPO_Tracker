@@ -1,7 +1,11 @@
 """
 PAN Allotment Checker for Indian IPOs.
-Supports single and multi-PAN allotment checks for registrars without CAPTCHA (KFintech).
-Gracefully detects CAPTCHA-protected registrars and provides direct links.
+Supports direct, CAPTCHA-free single and multi-PAN checks across:
+  1. KFin Technologies
+  2. Bigshare Services
+  3. Maashitla Securities
+  4. Skyline Financial Services
+Respects CAPTCHA-protected portals (e.g., Link Intime / MUFG) with official 1-click links.
 """
 
 import sys
@@ -28,7 +32,26 @@ COMMON_HEADERS = {
 }
 
 KFINTECH_QUERY_URL = "https://0uz601ms56.execute-api.ap-south-1.amazonaws.com/prod/api/query?type=pan"
+BIGSHARE_QUERY_URL = "https://ipo.bigshareonline.com/Data.aspx/FetchIpodetails"
+MAASHITLA_QUERY_BASE = "https://z1dpqsxxrj.execute-api.ap-south-1.amazonaws.com/prod/check"
+SKYLINE_DISPLAY_URL = "https://www.skylinerta.com/display_application.php"
+
+CAPTCHA_FREE_REGISTRARS = {
+    "KFin Technologies",
+    "Bigshare Services",
+    "Maashitla Securities",
+    "Skyline Financial",
+}
+
 PAN_REGEX = re.compile(r"\b([A-Z]{5}[0-9]{4}[A-Z]{1})\b", re.IGNORECASE)
+
+
+def _safe_int(val: Any) -> int:
+    """Safely parse integer share counts from registrar string/number fields."""
+    if val is None:
+        return 0
+    cleaned = re.sub(r"[^\d]", "", str(val))
+    return int(cleaned) if cleaned else 0
 
 
 def extract_pans(text: str) -> List[str]:
@@ -147,6 +170,382 @@ def check_kfintech_pan(company_id: str, pan: str, timeout: int = 25) -> Dict[str
         }
 
 
+def check_bigshare_pan(company_id: str, pan: str, timeout: int = 25) -> Dict[str, Any]:
+    """
+    Query Bigshare Services direct JSON endpoint (NO CAPTCHA) for a PAN and company ID.
+    Endpoint: https://ipo.bigshareonline.com/Data.aspx/FetchIpodetails
+    """
+    pan = pan.strip().upper()
+    headers = {
+        **COMMON_HEADERS,
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept": "application/json, text/javascript, */*; q=0.01",
+        "X-Requested-With": "XMLHttpRequest",
+        "Origin": "https://ipo.bigshareonline.com",
+        "Referer": "https://ipo.bigshareonline.com/IPO_Status.html",
+    }
+    payload = {
+        "Applicationno": "",
+        "Company": str(company_id).strip(),
+        "SelectionType": "PN",
+        "PanNo": pan,
+        "txtcsdl": "",
+        "txtDPID": "",
+        "txtClId": "",
+        "ddlType": "0",
+        "lang": "en",
+    }
+
+    for attempt in range(2):
+        try:
+            r = requests.post(BIGSHARE_QUERY_URL, headers=headers, json=payload, timeout=timeout, verify=False)
+            if r.status_code in (429, 503):
+                if attempt == 0:
+                    time.sleep(2.0)
+                    continue
+                return {
+                    "pan": pan,
+                    "masked_pan": mask_pan(pan),
+                    "status": "ERROR",
+                    "allotted_shares": 0,
+                    "registrar": "Bigshare Services",
+                    "message": f"Bigshare server busy (HTTP {r.status_code}). Try again shortly.",
+                }
+
+            if r.status_code != 200:
+                return {
+                    "pan": pan,
+                    "masked_pan": mask_pan(pan),
+                    "status": "ERROR",
+                    "allotted_shares": 0,
+                    "registrar": "Bigshare Services",
+                    "message": f"Server response code {r.status_code}",
+                }
+
+            comp = r.json().get("d") or {}
+            status_flag = str(comp.get("Status", "")).strip().upper()
+            if status_flag in ("RATELIMIT", "WARMING"):
+                if attempt == 0:
+                    time.sleep(2.0)
+                    continue
+                return {
+                    "pan": pan,
+                    "masked_pan": mask_pan(pan),
+                    "status": "ERROR",
+                    "allotted_shares": 0,
+                    "registrar": "Bigshare Services",
+                    "message": comp.get("Message") or "Bigshare temporarily rate-limited. Try again.",
+                }
+
+            records = comp.get("Records") or []
+            if status_flag == "NOTFOUND" and not records:
+                return {
+                    "pan": pan,
+                    "masked_pan": mask_pan(pan),
+                    "status": "NOT_FOUND",
+                    "allotted_shares": 0,
+                    "applied_shares": 0,
+                    "name": "",
+                    "application_no": "",
+                    "category": "",
+                    "registrar": "Bigshare Services",
+                    "message": "No application record found",
+                }
+
+            rec = records[0] if isinstance(records, list) and records else comp
+            name = str(rec.get("Name", "")).strip()
+            app_no = str(rec.get("APPLICATION_NO", "")).strip()
+            applied = _safe_int(rec.get("APPLIED"))
+            allotted = _safe_int(rec.get("ALLOTED"))
+
+            if not name and not app_no and applied == 0 and allotted == 0:
+                return {
+                    "pan": pan,
+                    "masked_pan": mask_pan(pan),
+                    "status": "NOT_FOUND",
+                    "allotted_shares": 0,
+                    "applied_shares": 0,
+                    "name": "",
+                    "application_no": "",
+                    "category": "",
+                    "registrar": "Bigshare Services",
+                    "message": "No application record found",
+                }
+
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "ALLOTTED" if allotted > 0 else "NOT_ALLOTTED",
+                "allotted_shares": allotted,
+                "applied_shares": applied,
+                "name": name,
+                "application_no": app_no,
+                "category": "RETAIL",
+                "registrar": "Bigshare Services",
+                "raw": comp,
+            }
+        except requests.exceptions.Timeout:
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "TIMEOUT",
+                "allotted_shares": 0,
+                "registrar": "Bigshare Services",
+                "message": "Bigshare server timed out. Try again later.",
+            }
+        except Exception as e:
+            logger.error(f"Error querying Bigshare for PAN {mask_pan(pan)}: {e}")
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "ERROR",
+                "allotted_shares": 0,
+                "registrar": "Bigshare Services",
+                "message": str(e),
+            }
+
+
+def check_maashitla_pan(company_id: str, pan: str, timeout: int = 25) -> Dict[str, Any]:
+    """
+    Query Maashitla Securities allotment API (NO CAPTCHA) for a PAN and company slug.
+    """
+    pan = pan.strip().upper()
+    slug = str(company_id).strip()
+    url = f"{MAASHITLA_QUERY_BASE}/{slug}"
+    headers = {
+        **COMMON_HEADERS,
+        "Origin": "https://maashitla.com",
+        "Referer": "https://maashitla.com/",
+        "Accept": "application/json, text/plain, */*",
+    }
+    try:
+        r = requests.get(url, params={"pan": pan}, headers=headers, timeout=timeout, verify=False)
+        if r.status_code == 404:
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "NOT_FOUND",
+                "allotted_shares": 0,
+                "applied_shares": 0,
+                "name": "",
+                "application_no": "",
+                "category": "",
+                "registrar": "Maashitla Securities",
+                "message": "No application record found",
+            }
+        if r.status_code != 200:
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "ERROR",
+                "allotted_shares": 0,
+                "registrar": "Maashitla Securities",
+                "message": f"Server response code {r.status_code}",
+            }
+
+        data = r.json()
+        if isinstance(data, list):
+            data = data[0] if data else {}
+        if not isinstance(data, dict) or not any(data.get(k) for k in ("name", "shares_allotted", "shares_applied", "application_no")):
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "NOT_FOUND",
+                "allotted_shares": 0,
+                "applied_shares": 0,
+                "name": "",
+                "application_no": "",
+                "category": "",
+                "registrar": "Maashitla Securities",
+                "message": "No application record found",
+            }
+
+        allotted = _safe_int(data.get("shares_allotted"))
+        applied = _safe_int(data.get("shares_applied"))
+        return {
+            "pan": pan,
+            "masked_pan": mask_pan(pan),
+            "status": "ALLOTTED" if allotted > 0 else "NOT_ALLOTTED",
+            "allotted_shares": allotted,
+            "applied_shares": applied,
+            "name": str(data.get("name", "")).strip(),
+            "application_no": str(data.get("application_no", "")).strip(),
+            "category": str(data.get("category", "RETAIL")).strip() or "RETAIL",
+            "registrar": "Maashitla Securities",
+            "raw": data,
+        }
+    except requests.exceptions.Timeout:
+        return {
+            "pan": pan,
+            "masked_pan": mask_pan(pan),
+            "status": "TIMEOUT",
+            "allotted_shares": 0,
+            "registrar": "Maashitla Securities",
+            "message": "Maashitla server timed out. Try again later.",
+        }
+    except Exception as e:
+        logger.error(f"Error querying Maashitla for PAN {mask_pan(pan)}: {e}")
+        return {
+            "pan": pan,
+            "masked_pan": mask_pan(pan),
+            "status": "ERROR",
+            "allotted_shares": 0,
+            "registrar": "Maashitla Securities",
+            "message": str(e),
+        }
+
+
+def check_skyline_pan(company_id: str, pan: str, timeout: int = 25) -> Dict[str, Any]:
+    """
+    Query Skyline Financial Services allotment form (NO CAPTCHA) using CSRF session token.
+    """
+    from bs4 import BeautifulSoup
+
+    pan = pan.strip().upper()
+    cid = str(company_id).strip()
+    headers = {
+        **COMMON_HEADERS,
+        "Origin": "https://www.skylinerta.com",
+        "Referer": "https://www.skylinerta.com/ipo.php",
+    }
+    try:
+        sess = requests.Session()
+        r1 = sess.post(SKYLINE_DISPLAY_URL, data={"company": cid}, headers=headers, timeout=timeout, verify=False)
+        if r1.status_code != 200:
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "ERROR",
+                "allotted_shares": 0,
+                "registrar": "Skyline Financial",
+                "message": f"Server response code {r1.status_code}",
+            }
+
+        tok_m = re.search(r'id=["\']csrf_token["\'][^>]+value=["\']([^"\']+)["\']', r1.text, re.IGNORECASE)
+        csrf_token = tok_m.group(1) if tok_m else ""
+        r2 = sess.post(
+            SKYLINE_DISPLAY_URL,
+            data={
+                "company": cid,
+                "client_id": "",
+                "application_no": "",
+                "pan": pan,
+                "csrf_token": csrf_token,
+                "action": "search",
+            },
+            headers={**headers, "Referer": SKYLINE_DISPLAY_URL},
+            timeout=timeout,
+            verify=False,
+        )
+        if r2.status_code != 200:
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "ERROR",
+                "allotted_shares": 0,
+                "registrar": "Skyline Financial",
+                "message": f"Search response code {r2.status_code}",
+            }
+
+        soup = BeautifulSoup(r2.text, "html.parser")
+        err_el = soup.find("p", class_="error_message")
+        body_low = soup.get_text(" ", strip=True).lower()
+        if err_el or "no record found" in body_low or "could not find any application" in body_low:
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "NOT_FOUND",
+                "allotted_shares": 0,
+                "applied_shares": 0,
+                "name": "",
+                "application_no": "",
+                "category": "",
+                "registrar": "Skyline Financial",
+                "message": "No application record found",
+            }
+
+        # Extract allotment result fields from result table / summary list
+        name, app_no, applied, allotted = "", "", 0, 0
+        for tr in soup.find_all("tr"):
+            cells = [" ".join(c.get_text().split()) for c in tr.find_all(["th", "td"])]
+            if len(cells) >= 2:
+                k_low, v = cells[0].lower(), cells[1]
+                if "name" in k_low and "company" not in k_low and not name:
+                    name = v
+                elif ("application" in k_low or "appl" in k_low) and not app_no:
+                    app_no = v
+                elif "applied" in k_low or "bid" in k_low:
+                    applied = _safe_int(v)
+                elif "allot" in k_low:
+                    allotted = _safe_int(v)
+
+        if not name and not app_no and applied == 0 and allotted == 0:
+            return {
+                "pan": pan,
+                "masked_pan": mask_pan(pan),
+                "status": "NOT_FOUND",
+                "allotted_shares": 0,
+                "applied_shares": 0,
+                "name": "",
+                "application_no": "",
+                "category": "",
+                "registrar": "Skyline Financial",
+                "message": "No application record found",
+            }
+
+        return {
+            "pan": pan,
+            "masked_pan": mask_pan(pan),
+            "status": "ALLOTTED" if allotted > 0 else "NOT_ALLOTTED",
+            "allotted_shares": allotted,
+            "applied_shares": applied,
+            "name": name,
+            "application_no": app_no,
+            "category": "RETAIL",
+            "registrar": "Skyline Financial",
+        }
+    except requests.exceptions.Timeout:
+        return {
+            "pan": pan,
+            "masked_pan": mask_pan(pan),
+            "status": "TIMEOUT",
+            "allotted_shares": 0,
+            "registrar": "Skyline Financial",
+            "message": "Skyline server timed out. Try again later.",
+        }
+    except Exception as e:
+        logger.error(f"Error querying Skyline for PAN {mask_pan(pan)}: {e}")
+        return {
+            "pan": pan,
+            "masked_pan": mask_pan(pan),
+            "status": "ERROR",
+            "allotted_shares": 0,
+            "registrar": "Skyline Financial",
+            "message": str(e),
+        }
+
+
+def check_registrar_pan(registrar: str, company_id: str, pan: str, timeout: int = 25) -> Dict[str, Any]:
+    """Route direct PAN lookup cleanly to the appropriate CAPTCHA-free registrar checker."""
+    handlers = {
+        "KFin Technologies": check_kfintech_pan,
+        "Bigshare Services": check_bigshare_pan,
+        "Maashitla Securities": check_maashitla_pan,
+        "Skyline Financial": check_skyline_pan,
+    }
+    handler = handlers.get(registrar)
+    if not handler:
+        return {
+            "pan": pan.strip().upper(),
+            "masked_pan": mask_pan(pan.strip().upper()),
+            "status": "ERROR",
+            "allotted_shares": 0,
+            "registrar": registrar,
+            "message": f"Unsupported registrar for direct lookup: {registrar}",
+        }
+    return handler(company_id=company_id, pan=pan, timeout=timeout)
+
+
 def find_ipo_by_name(query: str, all_ipos: Optional[List[Dict[str, Any]]] = None) -> Optional[Dict[str, Any]]:
     """
     Search active IPOs across registrars matching query string.
@@ -211,7 +610,7 @@ def batch_check_pans(company_query: Optional[str], pans: List[str]) -> Dict[str,
     company_name = target_ipo.get("name", "Unknown IPO")
     company_id = target_ipo.get("company_id", "")
 
-    if registrar != "KFin Technologies":
+    if registrar not in CAPTCHA_FREE_REGISTRARS:
         portal_url = target_ipo.get("portal_url", "https://www.bseindia.com/investors/appli_check.aspx")
         return {
             "success": False,
@@ -225,7 +624,7 @@ def batch_check_pans(company_query: Optional[str], pans: List[str]) -> Dict[str,
 
     results = []
     for idx, pan in enumerate(pans):
-        res = check_kfintech_pan(company_id=company_id, pan=pan)
+        res = check_registrar_pan(registrar=registrar, company_id=company_id, pan=pan)
         results.append(res)
         if idx < len(pans) - 1:
             time.sleep(0.3)
@@ -239,38 +638,41 @@ def batch_check_pans(company_query: Optional[str], pans: List[str]) -> Dict[str,
     }
 
 
-def check_all_recent_ipos(pans: List[str], max_ipos: int = 6) -> List[Dict[str, Any]]:
+def check_all_recent_ipos(pans: List[str], max_ipos: int = 8) -> List[Dict[str, Any]]:
     """
     Check PANs across the recent active equity IPOs in the allotment window.
-    Uses get_active_allotment_pipeline() to dynamically find which IPOs closed recently.
+    Checks ALL CAPTCHA-free registrars (KFintech, Bigshare, Maashitla, Skyline).
     Returns allotment results for all IPOs where actual applications were found.
     """
     if not pans:
         return []
 
-    from allotment_tracker import get_active_allotment_pipeline
+    from allotment_tracker import get_active_allotment_pipeline, is_debt_or_excluded_issue
     pipeline = get_active_allotment_pipeline()
-    kfin_ipos = list(pipeline.get("kfin_ready", []))
+    direct_ipos = list(pipeline.get("direct_ready") or pipeline.get("kfin_ready", []))
 
-    # Include recent equity IPOs from KFintech as fallback/additional check
-    from allotment_scraper import get_kfintech_ipos
-    raw_kfin = get_kfintech_ipos()
-    seen_ids = {k.get("company_id") for k in kfin_ipos}
-    for k in raw_kfin:
-        if "ncd" not in k["name"].lower() and k.get("company_id") not in seen_ids:
-            kfin_ipos.append(k)
-            seen_ids.add(k.get("company_id"))
-        if len(kfin_ipos) >= max_ipos:
+    # Include recent equity IPOs from direct CAPTCHA-free registrars as additional fallback
+    from allotment_scraper import get_all_live_allotments
+    raw_all = get_all_live_allotments()
+    seen_keys = {(i.get("registrar"), str(i.get("company_id"))) for i in direct_ipos}
+    for item in raw_all:
+        reg = item.get("registrar", "")
+        cid = str(item.get("company_id", ""))
+        if reg in CAPTCHA_FREE_REGISTRARS and not is_debt_or_excluded_issue(item.get("name", "")) and (reg, cid) not in seen_keys:
+            direct_ipos.append(item)
+            seen_keys.add((reg, cid))
+        if len(direct_ipos) >= max_ipos:
             break
 
     found_reports = []
-    for ipo in kfin_ipos:
+    for ipo in direct_ipos:
+        registrar = ipo.get("registrar", "KFin Technologies")
         company_id = ipo.get("company_id", "")
         company_name = ipo.get("name", "Unknown IPO")
         results = []
         has_any_application = False
         for idx, pan in enumerate(pans):
-            res = check_kfintech_pan(company_id=company_id, pan=pan)
+            res = check_registrar_pan(registrar=registrar, company_id=company_id, pan=pan)
             results.append(res)
             if res.get("status") in ("ALLOTTED", "NOT_ALLOTTED"):
                 has_any_application = True
@@ -282,15 +684,15 @@ def check_all_recent_ipos(pans: List[str], max_ipos: int = 6) -> List[Dict[str, 
                 "success": True,
                 "captcha_required": False,
                 "company_name": company_name,
-                "registrar": "KFin Technologies",
+                "registrar": registrar,
                 "results": results
             })
 
     if found_reports:
         return found_reports
 
-    if kfin_ipos:
-        return [batch_check_pans(kfin_ipos[0], pans)]
+    if direct_ipos:
+        return [batch_check_pans(direct_ipos[0], pans)]
 
     return []
 
@@ -319,6 +721,7 @@ def format_allotment_report(batch_response: Dict[str, Any]) -> str:
         return f"❌ {batch_response.get('message', 'Unable to check allotment.')}"
 
     company = batch_response.get("company_name", "IPO")
+    registrar = batch_response.get("registrar", "Registrar")
     results = batch_response.get("results", [])
 
     allotted_count = sum(1 for r in results if r.get("status") == "ALLOTTED")
@@ -327,7 +730,7 @@ def format_allotment_report(batch_response: Dict[str, Any]) -> str:
 
     lines = [
         f"🎯 <b>ALLOTMENT RESULT: {company}</b>",
-        "Registrar: KFin Technologies (Direct API)\n",
+        f"Registrar: {registrar} (Direct Lookup — No Captcha)\n",
         "────────────────────────"
     ]
 

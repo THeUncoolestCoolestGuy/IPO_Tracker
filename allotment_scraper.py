@@ -1,9 +1,11 @@
 """
 Allotment Scraper for Indian IPOs.
-Queries the live allotment company dropdowns across the top 3 registrars:
-  1. Link Intime (MUFG)
-  2. KFin Technologies
-  3. Bigshare Services
+Queries the live allotment company dropdowns across the top 5 registrars:
+  1. Link Intime (MUFG) [CAPTCHA-protected]
+  2. KFin Technologies [No CAPTCHA - Direct API]
+  3. Bigshare Services [No CAPTCHA - Direct API]
+  4. Maashitla Securities [No CAPTCHA - Direct API]
+  5. Skyline Financial Services [No CAPTCHA - Direct Form/API]
 """
 
 import sys
@@ -150,26 +152,91 @@ def get_bigshare_ipos(timeout: int = 15) -> List[Dict]:
     return ipos
 
 
+def get_maashitla_ipos(timeout: int = 15) -> List[Dict]:
+    """
+    Fetch active IPOs listed on Maashitla Securities portal.
+    Endpoint: https://api.maashitla.com/api/company-directory
+    """
+    portal_url = "https://maashitla.com/allotment-status/public-issues"
+    api_url = "https://api.maashitla.com/api/company-directory"
+    ipos = []
+    try:
+        r = requests.get(api_url, headers=COMMON_HEADERS, timeout=timeout, verify=False)
+        if r.status_code == 200:
+            companies = r.json().get("companies", [])
+            for item in companies:
+                name = clean_company_name(item.get("company_name", ""))
+                slug = str(item.get("company_slug", "")).strip()
+                if name and slug:
+                    ipos.append({
+                        "name": name,
+                        "registrar": "Maashitla Securities",
+                        "portal_url": portal_url,
+                        "bse_url": BSE_ALLOTMENT_URL,
+                        "company_id": slug
+                    })
+    except Exception as e:
+        logger.error(f"Error fetching Maashitla IPOs: {e}")
+    return ipos
+
+
+def get_skyline_ipos(timeout: int = 15) -> List[Dict]:
+    """
+    Fetch active IPOs listed on Skyline Financial Services portal.
+    Endpoint: https://www.skylinerta.com/ipo.php
+    """
+    portal_url = "https://www.skylinerta.com/ipo.php"
+    ipos = []
+    try:
+        from bs4 import BeautifulSoup
+        r = requests.get(portal_url, headers=COMMON_HEADERS, timeout=timeout, verify=False)
+        if r.status_code == 200:
+            soup = BeautifulSoup(r.text, "html.parser")
+            select = soup.find("select", id="company") or soup.find("select", attrs={"name": "company"})
+            if select:
+                for opt in select.find_all("option"):
+                    raw_txt = opt.get_text(strip=True)
+                    val = opt.get("value", "").strip()
+                    if not val or not raw_txt or "select company" in raw_txt.lower() or "(inactive)" in raw_txt.lower():
+                        continue
+                    name = clean_company_name(raw_txt)
+                    if name:
+                        ipos.append({
+                            "name": name,
+                            "registrar": "Skyline Financial",
+                            "portal_url": portal_url,
+                            "bse_url": BSE_ALLOTMENT_URL,
+                            "company_id": val
+                        })
+    except Exception as e:
+        logger.error(f"Error fetching Skyline IPOs: {e}")
+    return ipos
+
+
 def get_all_live_allotments(timeout: int = 15) -> List[Dict]:
     """
-    Query all 3 registrars and return combined list of live IPO allotments.
+    Query all 5 registrars concurrently and return combined list of live IPO allotments.
     """
-    all_ipos = []
+    from concurrent.futures import ThreadPoolExecutor
 
-    # 1. Link Intime
-    li = get_linkintime_ipos(timeout=timeout)
-    logger.info(f"Link Intime: found {len(li)} active IPO(s)")
-    all_ipos.extend(li)
-
-    # 2. KFintech
-    kf = get_kfintech_ipos(timeout=timeout)
-    logger.info(f"KFintech: found {len(kf)} active IPO(s)")
-    all_ipos.extend(kf)
-
-    # 3. Bigshare
-    bs = get_bigshare_ipos(timeout=timeout)
-    logger.info(f"Bigshare: found {len(bs)} active IPO(s)")
-    all_ipos.extend(bs)
+    fetchers = [
+        ("Link Intime", get_linkintime_ipos),
+        ("KFintech", get_kfintech_ipos),
+        ("Bigshare", get_bigshare_ipos),
+        ("Maashitla", get_maashitla_ipos),
+        ("Skyline", get_skyline_ipos),
+    ]
+    all_ipos: List[Dict] = []
+    with ThreadPoolExecutor(max_workers=len(fetchers)) as executor:
+        futures = [(label, executor.submit(fn, timeout=timeout)) for label, fn in fetchers]
+        for label, fut in futures:
+            try:
+                res = fut.result(timeout=timeout + 5) or []
+            except Exception as e:
+                logger.warning(f"{label} allotment list error: {e}")
+                res = []
+            logger.info(f"{label}: found {len(res)} active IPO(s)")
+            all_ipos.extend(res)
 
     return all_ipos
 

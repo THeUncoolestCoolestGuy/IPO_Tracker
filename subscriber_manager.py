@@ -386,7 +386,7 @@ def process_incoming_telegram_updates(notify_admin: bool = True) -> List[Dict[st
                             ""
                         ]
                         if captcha_live:
-                            overview_lines.append("🏛️ <b>Allotments LIVE on Link Intime / Bigshare:</b>")
+                            overview_lines.append("🏛️ <b>Allotments LIVE on Captcha-Protected Portals:</b>")
                             for c in captcha_live:
                                 portal = c.get("portal_url", "")
                                 reg = c.get("registrar", "")

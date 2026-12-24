@@ -524,6 +524,49 @@ def run_all_tests() -> TestResultTracker:
         with patch("requests.get", side_effect=requests.exceptions.Timeout("Timed out")):
             res_timeout = check_kfintech_pan("123", "ABCDE1234F")
             tracker.record(g6, "KFintech API Query: Timeout Recovery", res_timeout.get("status") == "TIMEOUT")
+
+        # Bigshare, Maashitla & Skyline Direct CAPTCHA-Free PAN Checks
+        from pan_checker import check_bigshare_pan, check_maashitla_pan, check_skyline_pan, batch_check_pans
+        mock_bs_allot = MagicMock()
+        mock_bs_allot.status_code = 200
+        mock_bs_allot.json.return_value = {"d": {"Status": "OK", "Name": "CHIRAG", "APPLICATION_NO": "BS999", "APPLIED": "18", "ALLOTED": "18", "MatchCount": 1, "Records": []}}
+        mock_bs_nf = MagicMock()
+        mock_bs_nf.status_code = 200
+        mock_bs_nf.json.return_value = {"d": {"Status": "NOTFOUND", "Message": "No data found", "MatchCount": 0, "Records": []}}
+        with patch("requests.post", side_effect=[mock_bs_allot, mock_bs_nf]):
+            bs_ok = check_bigshare_pan("9058", "ABCDE1234F")
+            bs_nf = check_bigshare_pan("9058", "ABCDE1234F")
+            tracker.record(g6, "Bigshare Direct API (No Captcha): Allotted & Not Found", bs_ok.get("status") == "ALLOTTED" and bs_ok.get("allotted_shares") == 18 and bs_nf.get("status") == "NOT_FOUND")
+
+        mock_maa_allot = MagicMock()
+        mock_maa_allot.status_code = 200
+        mock_maa_allot.json.return_value = {"name": "INVESTOR B", "shares_applied": 100, "shares_allotted": 0, "application_no": "M123"}
+        mock_maa_empty = MagicMock()
+        mock_maa_empty.status_code = 200
+        mock_maa_empty.json.return_value = {}
+        with patch("requests.get", side_effect=[mock_maa_allot, mock_maa_empty]):
+            maa_na = check_maashitla_pan("test-ipo", "ABCDE1234F")
+            maa_nf = check_maashitla_pan("test-ipo", "ABCDE1234F")
+            tracker.record(g6, "Maashitla Direct API (No Captcha): Not Allotted & Not Found", maa_na.get("status") == "NOT_ALLOTTED" and maa_nf.get("status") == "NOT_FOUND")
+
+        mock_sky_step1 = MagicMock()
+        mock_sky_step1.status_code = 200
+        mock_sky_step1.text = '<form><input type="hidden" id="csrf_token" value="tok123"></form>'
+        mock_sky_step2 = MagicMock()
+        mock_sky_step2.status_code = 200
+        mock_sky_step2.text = "<table><tr><th>Applicant Name</th><td>MITA P</td></tr><tr><th>Shares Applied</th><td>50</td></tr><tr><th>Shares Allotted</th><td>50</td></tr></table>"
+        mock_sky_nf = MagicMock()
+        mock_sky_nf.status_code = 200
+        mock_sky_nf.text = '<p class="error_message">No record found.</p>'
+        with patch("requests.Session.post", side_effect=[mock_sky_step1, mock_sky_step2, mock_sky_step1, mock_sky_nf]):
+            sky_ok = check_skyline_pan("3418", "ABCDE1234F")
+            sky_nf = check_skyline_pan("3418", "ABCDE1234F")
+            tracker.record(g6, "Skyline Direct Form (No Captcha): Allotted & Not Found", sky_ok.get("status") == "ALLOTTED" and sky_ok.get("allotted_shares") == 50 and sky_nf.get("status") == "NOT_FOUND")
+
+        with patch("pan_checker.check_bigshare_pan", return_value={"pan": "ABCDE1234F", "masked_pan": "ABCDE****F", "status": "ALLOTTED", "allotted_shares": 18, "applied_shares": 18, "application_no": "BS1", "registrar": "Bigshare Services"}):
+            batch_bs = batch_check_pans({"name": "APPL Containers", "registrar": "Bigshare Services", "company_id": "9058"}, ["ABCDE1234F"])
+            batch_li = batch_check_pans({"name": "Carlsberg India", "registrar": "Link Intime", "company_id": "11989", "portal_url": "https://in.mpms.mufg.com"}, ["ABCDE1234F"])
+            tracker.record(g6, "Batch Lookup Direct-Checks Bigshare & Protects Link Intime Captcha", batch_bs.get("success") is True and batch_bs.get("captcha_required") is False and batch_li.get("captcha_required") is True)
         tracker.group_times[g6] = time.time() - t_start
 
         # ---------------------------------------------------------
