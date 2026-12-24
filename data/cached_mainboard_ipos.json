@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-24T07:20:29.778120+00:00",
+  "_cached_at": "2026-12-24T07:22:16.291654+00:00",
   "data": [
     {
       "name": "Sagar Defence Engineering",
@@ -22,7 +22,7 @@
         "Alphave",
         "IPOMaster"
       ],
-      "ipo_size": "₹3,409.50 Cr",
+      "ipo_size": "₹3.59K Cr",
       "sub_qib": "0.14x",
       "sub_hni": "0.58x",
       "sub_retail": "1.62x"
@@ -74,7 +74,7 @@
         "Alphave",
         "IPOMaster"
       ],
-      "ipo_size": "₹400.00 Cr",
+      "ipo_size": "₹423.88 Cr",
       "sub_qib": "2.20x",
       "sub_hni": "21.93x",
       "sub_retail": "6.04x"
@@ -85,13 +85,13 @@
       "price_band": "₹512 - ₹539",
       "price_upper": 539.0,
       "gmp_rs": 271.0,
-      "gmp_percent": 50.28,
+      "gmp_percent": 50.3,
       "date_range": "18 Dec - 22 Dec",
       "start_date": "18 Dec",
       "last_filing_date": "22 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹810 (+50.28%)",
+      "est_listing": "₹810 (+50.30%)",
       "subscription": "103.27x",
       "lot_size": "27 Shares (₹14,553)",
       "source": "IPOGuide",
@@ -99,7 +99,7 @@
         "Alphave",
         "IPOMaster"
       ],
-      "ipo_size": "₹1,100.00 Cr",
+      "ipo_size": "₹1.16K Cr",
       "sub_qib": "238.53x",
       "sub_hni": "127.41x",
       "sub_retail": "26.53x"
@@ -109,14 +109,14 @@
       "type": "Mainboard",
       "price_band": "₹404 - ₹425",
       "price_upper": 425.0,
-      "gmp_rs": 103.0,
-      "gmp_percent": 24.24,
+      "gmp_rs": 98.0,
+      "gmp_percent": 23.1,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹528 (+24.24%)",
+      "est_listing": "₹523 (+23.10%)",
       "subscription": "64.76x",
       "lot_size": "35 Shares (₹14,875)",
       "source": "IPOGuide",
@@ -134,14 +134,14 @@
       "type": "Mainboard",
       "price_band": "₹145 - ₹153",
       "price_upper": 153.0,
-      "gmp_rs": 6.5,
-      "gmp_percent": 4.25,
+      "gmp_rs": 7.0,
+      "gmp_percent": 4.6,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹159.5 (+4.25%)",
+      "est_listing": "₹160 (+4.60%)",
       "subscription": "9.69x",
       "lot_size": "90 Shares (₹13,770)",
       "source": "IPOGuide",
@@ -173,7 +173,7 @@
       "gmp_sources": [
         "IPOMaster"
       ],
-      "ipo_size": "₹418.00 Cr",
+      "ipo_size": "₹430.74 Cr",
       "sub_qib": "2.14x",
       "sub_hni": "1.53x",
       "sub_retail": "0.36x"
@@ -183,14 +183,14 @@
       "type": "Mainboard",
       "price_band": "₹774 - ₹819",
       "price_upper": 819.0,
-      "gmp_rs": 22.0,
-      "gmp_percent": 2.69,
+      "gmp_rs": 25.0,
+      "gmp_percent": 3.1,
       "date_range": "17 Dec - 21 Dec",
       "start_date": "17 Dec",
       "last_filing_date": "21 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹841 (+2.69%)",
+      "est_listing": "₹844 (+3.10%)",
       "subscription": "8.55x",
       "lot_size": "18 Shares (₹14,742)",
       "source": "IPOGuide",
@@ -478,7 +478,7 @@
       "lot_size": "141 Shares (₹14,946)",
       "source": "IPOGuide",
       "gmp_sources": [],
-      "ipo_size": "₹435.00 Cr"
+      "ipo_size": "₹453 Cr"
     },
     {
       "name": "Shriram Food Industry",
