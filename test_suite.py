@@ -401,30 +401,37 @@ def run_all_tests() -> TestResultTracker:
             empty_pngs = render_ipo_cards_images([], output_dir=Path(tmp_card_dir))
             tracker.record(g4, "PNG Card Renderer: High-DPI 1080px, Pagination & Empty Guard", dims_ok and empty_pngs == [])
 
-        # 3:30 PM Single Daily Reminder schedule & unified dispatch key check
-        tracker.record(g4, "Schedule Config: Single Reminder Default ('15:30')", getattr(Config, "REMINDER_SCHEDULE_TIME", "") == "15:30")
+        # Dual Reminder Schedule (12:30 PM Midday + 3:30 PM Final) & independent dispatch key checks
+        sched_dual_ok = (
+            getattr(Config, "REMINDER_SCHEDULE_TIME", "") == "12:30"
+            and getattr(Config, "AFTERNOON_SCHEDULE_TIME", "") == "15:30"
+        )
+        tracker.record(g4, "Schedule Config: Dual Reminders ('12:30' & '15:30')", sched_dual_ok)
         wf_yml = Path(__file__).parent / ".github" / "workflows" / "ipo_alerts.yml"
         wf_text = wf_yml.read_text(encoding="utf-8") if wf_yml.exists() else ""
         wf_guard_ok = (
-            "[ \"$TOTAL_MIN\" -lt 570 ] || [ \"$TOTAL_MIN\" -gt 645 ]" in wf_text
-            and "'55 6 * * *'" not in wf_text
+            "'25 2 * * *'" in wf_text
+            and "'55 6 * * *'" in wf_text
             and "'55 9 * * *'" in wf_text
+            and "'25 16 * * *'" in wf_text
+            and "--run-reminder --skip-if-already-dispatched" in wf_text
+            and "--run-afternoon-reminder --skip-if-already-dispatched" in wf_text
         )
-        tracker.record(g4, "GitHub Workflow Blocks Legacy 12:30 PM Webhook & Enforces 3:30 PM Window", wf_guard_ok)
+        tracker.record(g4, "GitHub Workflow Configures All 4 Crons & Dual Reminder Routing", wf_guard_ok)
         with patch("tracker.get_all_mainboard_ipos", return_value=[{"name": "Closing Afternoon Corp", "price_band": "₹500", "price_upper": 500.0, "gmp_rs": 120.0, "gmp_percent": 24.0, "start_date": yesterday_str, "last_filing_date": today_str, "closing_today": True, "status": "Open", "sub_qib": "1.2x", "sub_hni": "15.0x", "sub_retail": "8.4x"}]), \
              patch("subscriber_manager.process_incoming_telegram_updates"), \
              patch("allotment_tracker.check_and_notify_new_allotments"), \
-             patch("tracker.has_dispatched_today", return_value=False), \
+             patch("tracker.has_dispatched_today", side_effect=lambda k: k == "reminder"), \
              patch("builtins.print"):
             aft_res = run_reminder_check(dry_run=True, skip_if_already_dispatched=True, window="afternoon")
-            tracker.record(g4, "3:30 PM Reminder Renders Preview When Undispatched", aft_res.get("status") == "dry_run" and aft_res.get("count") == 1 and "IPO REMINDER ALERT" in aft_res.get("message", ""))
+            tracker.record(g4, "3:30 PM Reminder Runs Independently Even After 12:30 PM Dispatch", aft_res.get("status") == "dry_run" and aft_res.get("count") == 1 and "IPO REMINDER ALERT" in aft_res.get("message", ""))
 
-        with patch("tracker.has_dispatched_today", side_effect=lambda k: k == "reminder"), \
+        with patch("tracker.has_dispatched_today", side_effect=lambda k: k == "afternoon_reminder"), \
              patch("subscriber_manager.process_incoming_telegram_updates"), \
              patch("allotment_tracker.check_and_notify_new_allotments"), \
              patch("builtins.print"):
             dup_res = run_reminder_check(dry_run=True, skip_if_already_dispatched=True, window="afternoon")
-            tracker.record(g4, "3:30 PM Reminder Skips Duplicate Using 'reminder' Key", dup_res.get("status") == "skipped_duplicate")
+            tracker.record(g4, "3:30 PM Reminder Skips Duplicate Using 'afternoon_reminder' Key", dup_res.get("status") == "skipped_duplicate")
 
         # Broker links
         broker_urls_valid = all(url.startswith("https://") for url in BROKER_APP_LINKS.values())

@@ -2,7 +2,8 @@
 Scheduler daemon for IPO Tracker & GMP Alert System.
 Runs continuously in background and triggers:
   - 8:00 AM IST: Morning Check
-  - 3:30 PM IST: Single Reminder Check
+  - 12:30 PM IST: Midday Reminder Check
+  - 3:30 PM IST: Final Reminder Check
   - 10:00 PM IST: Nightly Allotment Check
 """
 
@@ -54,6 +55,7 @@ def start_scheduler_daemon():
 
     m_hour, m_minute = parse_time_hh_mm(Config.MORNING_SCHEDULE_TIME)
     r_hour, r_minute = parse_time_hh_mm(Config.REMINDER_SCHEDULE_TIME)
+    a_hour, a_minute = parse_time_hh_mm(Config.AFTERNOON_SCHEDULE_TIME)
 
     scheduler = BlockingScheduler(timezone=ist_tz)
 
@@ -67,13 +69,23 @@ def start_scheduler_daemon():
         misfire_grace_time=3600
     )
 
-    # 3:30 PM IST Job (Single Intraday Reminder before 4 PM HNI / 5 PM Retail cut-off)
+    # 12:30 PM IST Midday Reminder Job
     scheduler.add_job(
         run_reminder_check,
         CronTrigger(hour=r_hour, minute=r_minute, timezone=ist_tz),
-        kwargs={"skip_if_already_dispatched": True, "window": "afternoon"},
+        kwargs={"skip_if_already_dispatched": True, "window": "midday"},
         id="reminder_check",
-        name=f"Reminder Check at {Config.REMINDER_SCHEDULE_TIME} IST",
+        name=f"Midday Reminder Check at {Config.REMINDER_SCHEDULE_TIME} IST",
+        misfire_grace_time=3600
+    )
+
+    # 3:30 PM IST Final Reminder Job (before 4 PM HNI / 5 PM Retail cut-off)
+    scheduler.add_job(
+        run_reminder_check,
+        CronTrigger(hour=a_hour, minute=a_minute, timezone=ist_tz),
+        kwargs={"skip_if_already_dispatched": True, "window": "afternoon"},
+        id="afternoon_reminder_check",
+        name=f"Final Reminder Check at {Config.AFTERNOON_SCHEDULE_TIME} IST",
         misfire_grace_time=3600
     )
 
@@ -90,7 +102,8 @@ def start_scheduler_daemon():
     print("🚀 IPO TRACKER SCHEDULER DAEMON STARTED")
     print(f"Timezone:           {tz_str}")
     print(f"Morning Check:      Daily at {Config.MORNING_SCHEDULE_TIME} IST")
-    print(f"Reminder Check:     Daily at {Config.REMINDER_SCHEDULE_TIME} IST")
+    print(f"Midday Reminder:    Daily at {Config.REMINDER_SCHEDULE_TIME} IST")
+    print(f"Final Reminder:     Daily at {Config.AFTERNOON_SCHEDULE_TIME} IST")
     print("Nightly Allotment:  Daily at 22:00 IST (with Admin Digest)")
     print(f"GMP Threshold:      > {Config.GMP_THRESHOLD_PERCENT}%")
     print(f"Active Channels:    {', '.join(Config.NOTIFICATION_CHANNELS)}")

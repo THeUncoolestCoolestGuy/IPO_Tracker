@@ -1,7 +1,7 @@
 """
 Tracker engine for filtering high-GMP IPOs and building alert messages.
-Orchestrates the 8:00 AM IST Morning Alert, 3:30 PM IST Single Reminder Alert,
-and 10:00 PM IST Nightly Allotment Check.
+Orchestrates the 8:00 AM IST Morning Alert, 12:30 PM IST Midday Reminder,
+3:30 PM IST Final Reminder, and 10:00 PM IST Nightly Allotment Check.
 Prioritizes GMP > 15% at the top, and displays 10% - 15% at the end.
 """
 
@@ -738,14 +738,16 @@ def run_morning_check(dry_run: bool = False, skip_if_already_dispatched: bool = 
 def run_reminder_check(
     dry_run: bool = False,
     skip_if_already_dispatched: bool = False,
-    window: str = "afternoon"
+    window: str = "midday"
 ) -> Dict:
     """
-    Execute the 3:30 PM IST Daily Reminder Workflow (before 4 PM HNI / 5 PM Retail cut-offs).
+    Execute the Intraday Reminder Workflow:
+      - window="midday"    -> 12:30 PM IST Reminder (uses dispatch_key='reminder')
+      - window="afternoon" -> 3:30 PM IST Final Reminder (uses dispatch_key='afternoon_reminder')
     """
-    is_afternoon = (window or "afternoon").lower() != "midday"
-    dispatch_key = "reminder"
-    admin_dispatch_key = "admin_low_gmp_reminder"
+    is_afternoon = (window or "midday").lower() == "afternoon"
+    dispatch_key = "afternoon_reminder" if is_afternoon else "reminder"
+    admin_dispatch_key = "admin_low_gmp_afternoon" if is_afternoon else "admin_low_gmp_reminder"
     time_label = "3:30 PM" if is_afternoon else "12:30 PM"
 
     today_str = datetime.now().strftime("%Y-%m-%d")

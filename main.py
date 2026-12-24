@@ -40,7 +40,7 @@ def print_banner():
     if Config.WHATSAPP_PHONE_NUMBERS:
         print(f" WhatsApp Targets: {', '.join(Config.WHATSAPP_PHONE_NUMBERS)} (Chirag & Mita Paunwala only)")
     print(f" GMP Threshold:    > {Config.GMP_THRESHOLD_PERCENT}%")
-    print(f" Schedules:        08:00 AM, 03:30 PM & 10:00 PM IST")
+    print(f" Schedules:        08:00 AM, 12:30 PM, 03:30 PM & 10:00 PM IST")
     print(f" Channels:         {', '.join(Config.NOTIFICATION_CHANNELS)}")
     print("=" * 65 + "\n")
 
@@ -77,7 +77,8 @@ def test_notification():
         "Your IPO alert service is connected successfully!\n"
         "You will receive daily updates:\n"
         "• <b>08:00 AM:</b> Morning Alert (GMP > 15%)\n"
-        "• <b>03:30 PM:</b> Reminder Alert (IPOs closing today)\n"
+        "• <b>12:30 PM:</b> Midday Reminder (IPOs closing today)\n"
+        "• <b>03:30 PM:</b> Final Reminder (before 4 PM HNI / 5 PM Retail cut-off)\n"
         "• <b>10:00 PM:</b> Nightly Allotment Declaration Alert"
     )
     results = dispatch_alert(test_msg)
@@ -90,8 +91,8 @@ def test_notification():
 def main():
     parser = argparse.ArgumentParser(description="Indian Mainboard IPO & GMP Alert System")
     parser.add_argument("--run-now", action="store_true", help="Run the 8:00 AM Morning Check immediately")
-    parser.add_argument("--run-reminder", action="store_true", help="Run the 3:30 PM Reminder Check immediately")
-    parser.add_argument("--run-afternoon-reminder", action="store_true", help="Alias for the 3:30 PM Reminder Check")
+    parser.add_argument("--run-reminder", action="store_true", help="Run the 12:30 PM Midday Reminder Check immediately")
+    parser.add_argument("--run-afternoon-reminder", action="store_true", help="Run the 3:30 PM Final Reminder Check immediately")
     parser.add_argument("--dry-run", action="store_true", help="Preview alert message without sending paid SMS")
     parser.add_argument("--daemon", action="store_true", help="Start the continuous background scheduler daemon (IST)")
     parser.add_argument("--list", action="store_true", help="List all current Mainboard IPOs and their GMP")
@@ -243,8 +244,13 @@ def main():
         res = run_morning_check(dry_run=args.dry_run, skip_if_already_dispatched=args.skip_if_already_dispatched)
         print(f"Completed with status: {res['status']} (Found {res['count']} qualifying IPOs)")
 
-    elif args.run_reminder or args.run_afternoon_reminder:
-        print("▶ Executing 3:30 PM Reminder IPO Check...")
+    elif args.run_reminder:
+        print("▶ Executing 12:30 PM Midday Reminder IPO Check...")
+        res = run_reminder_check(dry_run=args.dry_run, skip_if_already_dispatched=args.skip_if_already_dispatched, window="midday")
+        print(f"Completed with status: {res['status']} (Found {res['count']} qualifying IPOs)")
+
+    elif args.run_afternoon_reminder:
+        print("▶ Executing 3:30 PM Final Reminder IPO Check...")
         res = run_reminder_check(dry_run=args.dry_run, skip_if_already_dispatched=args.skip_if_already_dispatched, window="afternoon")
         print(f"Completed with status: {res['status']} (Found {res['count']} qualifying IPOs)")
 
@@ -262,7 +268,8 @@ def main():
         list_current_ipos()
         print("Quick Commands:")
         print("  python main.py --run-now --dry-run      : Test morning alert without sending SMS")
-        print("  python main.py --run-reminder --dry-run : Test 3:30 PM reminder without sending SMS")
+        print("  python main.py --run-reminder --dry-run           : Test 12:30 PM reminder without sending SMS")
+        print("  python main.py --run-afternoon-reminder --dry-run : Test 3:30 PM final reminder without sending SMS")
         print("  python main.py --check-allotment        : Scan registrars for newly declared IPO allotments (10:00 PM)")
         print("  python main.py --admin-report           : Send daily subscriber update report to Admin")
         print("  python main.py --check-pan --pans <PANS>: Check allotment status for single/multiple PANs")

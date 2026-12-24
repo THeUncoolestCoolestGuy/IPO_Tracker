@@ -51,7 +51,7 @@ class Config:
 
     # Schedule times (IST)
     MORNING_SCHEDULE_TIME = os.getenv("MORNING_SCHEDULE_TIME", "08:00").strip()
-    REMINDER_SCHEDULE_TIME = os.getenv("REMINDER_SCHEDULE_TIME", "15:30").strip()
+    REMINDER_SCHEDULE_TIME = os.getenv("REMINDER_SCHEDULE_TIME", "12:30").strip()
     AFTERNOON_SCHEDULE_TIME = os.getenv("AFTERNOON_SCHEDULE_TIME", "15:30").strip()
     TIMEZONE = os.getenv("TIMEZONE", "Asia/Kolkata").strip()
 

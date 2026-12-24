@@ -197,7 +197,8 @@ def process_incoming_telegram_updates(notify_admin: bool = True) -> List[Dict[st
                 "",
                 "You are now subscribed to receive daily Indian Mainboard IPO alerts:",
                 "• <b>08:00 AM IST:</b> Morning Alert (Strong GMP &gt; 15% first, 10%–15% at end)",
-                "• <b>03:30 PM IST:</b> Reminder Alert (IPOs closing today before 4 PM HNI / 5 PM Retail)",
+                "• <b>12:30 PM IST:</b> Midday Reminder Alert (IPOs closing today)",
+                "• <b>03:30 PM IST:</b> Final Reminder Alert (before 4 PM HNI / 5 PM Retail)",
                 "• <b>10:00 PM IST:</b> Nightly Allotment Declaration Alert",
                 "",
                 "────────────────────────",
@@ -418,7 +419,8 @@ def process_incoming_telegram_updates(notify_admin: bool = True) -> List[Dict[st
                 "",
                 "⏰ <b>Scheduled Alerts:</b>",
                 "• 8:00 AM IST: High-GMP Morning Alert",
-                "• 3:30 PM IST: Closing Today Reminder",
+                "• 12:30 PM IST: Midday Closing Today Reminder",
+                "• 3:30 PM IST: Final Closing Today Reminder",
                 "• 10:00 PM IST: Nightly Allotment Declaration Alert"
             ]
             help_msg = "\n".join(help_lines)
