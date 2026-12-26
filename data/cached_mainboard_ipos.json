@@ -1,19 +1,19 @@
 {
-  "_cached_at": "2026-12-26T02:31:02.548955+00:00",
+  "_cached_at": "2026-12-26T07:01:10.933104+00:00",
   "data": [
     {
       "name": "Oswal Cables",
       "type": "Mainboard",
       "price_band": "₹100 - ₹106",
       "price_upper": 106.0,
-      "gmp_rs": 5.47,
-      "gmp_percent": 5.16,
+      "gmp_rs": 6.0,
+      "gmp_percent": 5.66,
       "date_range": "28 Dec - 30 Dec",
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "₹111.47 (+5.16%)",
+      "est_listing": "₹112 (+5.66%)",
       "subscription": "",
       "lot_size": "141 Shares (₹14,946)",
       "source": "IPOGuide",
