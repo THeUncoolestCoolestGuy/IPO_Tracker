@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-27T16:42:07.049459+00:00",
+  "_cached_at": "2026-12-28T02:31:06.593742+00:00",
   "data": [
     {
       "name": "Oswal Cables",
@@ -12,7 +12,7 @@
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
       "closing_today": false,
-      "status": "Upcoming",
+      "status": "Open",
       "est_listing": "₹112 (+5.19%)",
       "subscription": "",
       "lot_size": "141 Shares (₹14,946)",
@@ -35,7 +35,7 @@
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
       "closing_today": false,
-      "status": "Upcoming",
+      "status": "Open",
       "est_listing": "₹280 (+5.47%)",
       "subscription": "",
       "lot_size": "56 Shares (₹14,840)",
@@ -58,7 +58,7 @@
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
       "closing_today": false,
-      "status": "Upcoming",
+      "status": "Open",
       "est_listing": "",
       "subscription": "",
       "lot_size": "260 Shares (₹14,820)",
