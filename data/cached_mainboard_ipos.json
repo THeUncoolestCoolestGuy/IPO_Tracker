@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-29T09:46:24.090767+00:00",
+  "_cached_at": "2026-12-29T16:31:00.261598+00:00",
   "data": [
     {
       "name": "Oswal Cables",
@@ -14,7 +14,7 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "₹110 (+3.77%)",
-      "subscription": "1.12x",
+      "subscription": "1.35x",
       "lot_size": "141 Shares (₹14,946)",
       "source": "IPOGuide",
       "gmp_sources": [
@@ -23,9 +23,9 @@
         "IPOMaster"
       ],
       "ipo_size": "₹453 Cr",
-      "sub_qib": "0.29x",
-      "sub_hni": "1.33x",
-      "sub_retail": "1.51x"
+      "sub_qib": "0.46x",
+      "sub_hni": "1.83x",
+      "sub_retail": "1.76x"
     },
     {
       "name": "Shriram Food Industry",
@@ -40,14 +40,14 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "",
-      "subscription": "5.08x",
+      "subscription": "5.72x",
       "lot_size": "260 Shares (₹14,820)",
       "source": "IPOGuide",
       "gmp_sources": [],
       "ipo_size": "₹150.48 Cr",
-      "sub_qib": "15.74x",
-      "sub_hni": "12.31x",
-      "sub_retail": "1.88x"
+      "sub_qib": "15.81x",
+      "sub_hni": "13.85x",
+      "sub_retail": "2.24x"
     },
     {
       "name": "Transline Technologies",
@@ -62,7 +62,7 @@
       "closing_today": false,
       "status": "Open",
       "est_listing": "₹270 (+1.89%)",
-      "subscription": "2.91x",
+      "subscription": "3.30x",
       "lot_size": "56 Shares (₹14,840)",
       "source": "IPOGuide",
       "gmp_sources": [
@@ -71,23 +71,23 @@
         "IPOMaster"
       ],
       "ipo_size": "₹429.07 Cr",
-      "sub_qib": "0.78x",
-      "sub_hni": "7.90x",
-      "sub_retail": "1.92x"
+      "sub_qib": "0.79x",
+      "sub_hni": "9.13x",
+      "sub_retail": "2.25x"
     },
     {
       "name": "Krishna Buildspace",
       "type": "Mainboard",
       "price_band": "₹129 - ₹136",
       "price_upper": 136.0,
-      "gmp_rs": 2.0,
-      "gmp_percent": 1.5,
+      "gmp_rs": 3.0,
+      "gmp_percent": 2.2,
       "date_range": "22 Dec - 24 Dec",
       "start_date": "22 Dec",
       "last_filing_date": "24 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹138 (+1.50%)",
+      "est_listing": "₹139 (+2.20%)",
       "subscription": "1.78x",
       "lot_size": "110 Shares (₹14,960)",
       "source": "IPOGuide",
@@ -105,14 +105,14 @@
       "type": "Mainboard",
       "price_band": "₹134 - ₹142",
       "price_upper": 142.0,
-      "gmp_rs": 8.0,
-      "gmp_percent": 5.6,
+      "gmp_rs": 10.25,
+      "gmp_percent": 7.2,
       "date_range": "22 Dec - 24 Dec",
       "start_date": "22 Dec",
       "last_filing_date": "24 Dec",
       "closing_today": false,
       "status": "Closed",
-      "est_listing": "₹150 (+5.60%)",
+      "est_listing": "₹152.25 (+7.20%)",
       "subscription": "5.71x",
       "lot_size": "105 Shares (₹14,910)",
       "source": "IPOGuide",
