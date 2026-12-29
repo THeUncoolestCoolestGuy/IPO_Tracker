@@ -850,5 +850,23 @@
     "registrar": "Bigshare Services",
     "portal_url": "https://ipo.bigshareonline.com/IPO_Status.html",
     "notified_at": "2026-12-23T16:56:31.857744"
+  },
+  "sagardefenceengineering": {
+    "name": "Sagar Defence Engineering Limited - IPO",
+    "registrar": "Link Intime",
+    "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    "notified_at": "2026-12-29T02:31:08.506620"
+  },
+  "supreetchemicals": {
+    "name": "Supreet Chemicals Limited - IPO",
+    "registrar": "Link Intime",
+    "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    "notified_at": "2026-12-29T02:31:15.277104"
+  },
+  "krishnabuildspace": {
+    "name": "Krishna Buildspace Limited - IPO",
+    "registrar": "Link Intime",
+    "portal_url": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html",
+    "notified_at": "2026-12-29T02:31:21.930225"
   }
 }
