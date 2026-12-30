@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-29T16:31:00.261598+00:00",
+  "_cached_at": "2026-12-30T02:31:08.394851+00:00",
   "data": [
     {
       "name": "Oswal Cables",
@@ -11,7 +11,7 @@
       "date_range": "28 Dec - 30 Dec",
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
-      "closing_today": false,
+      "closing_today": true,
       "status": "Open",
       "est_listing": "₹110 (+3.77%)",
       "subscription": "1.35x",
@@ -37,7 +37,7 @@
       "date_range": "28 Dec - 30 Dec",
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
-      "closing_today": false,
+      "closing_today": true,
       "status": "Open",
       "est_listing": "",
       "subscription": "5.72x",
@@ -59,7 +59,7 @@
       "date_range": "28 Dec - 30 Dec",
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
-      "closing_today": false,
+      "closing_today": true,
       "status": "Open",
       "est_listing": "₹270 (+1.89%)",
       "subscription": "3.30x",
