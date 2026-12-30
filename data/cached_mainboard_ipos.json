@@ -1,31 +1,30 @@
 {
-  "_cached_at": "2026-12-30T09:37:20.829287+00:00",
+  "_cached_at": "2026-12-30T16:31:03.491964+00:00",
   "data": [
     {
       "name": "Oswal Cables",
       "type": "Mainboard",
       "price_band": "₹100 - ₹106",
       "price_upper": 106.0,
-      "gmp_rs": 2.0,
-      "gmp_percent": 1.89,
+      "gmp_rs": 1.5,
+      "gmp_percent": 1.4,
       "date_range": "28 Dec - 30 Dec",
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "₹108 (+1.89%)",
-      "subscription": "4.28x",
+      "est_listing": "₹107.5 (+1.40%)",
+      "subscription": "5.89x",
       "lot_size": "141 Shares (₹14,946)",
       "source": "IPOGuide",
       "gmp_sources": [
-        "IPOGuideGMP",
         "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹453 Cr",
-      "sub_qib": "0.68x",
-      "sub_hni": "9.96x",
-      "sub_retail": "4.04x"
+      "sub_qib": "1.46x",
+      "sub_hni": "14.59x",
+      "sub_retail": "5.09x"
     },
     {
       "name": "Shriram Food Industry",
@@ -40,40 +39,39 @@
       "closing_today": true,
       "status": "Open",
       "est_listing": "",
-      "subscription": "10.76x",
+      "subscription": "12.51x",
       "lot_size": "260 Shares (₹14,820)",
       "source": "IPOGuide",
       "gmp_sources": [],
       "ipo_size": "₹150.48 Cr",
-      "sub_qib": "18.90x",
-      "sub_hni": "22.23x",
-      "sub_retail": "5.81x"
+      "sub_qib": "23.03x",
+      "sub_hni": "24.68x",
+      "sub_retail": "7.36x"
     },
     {
       "name": "Transline Technologies",
       "type": "Mainboard",
       "price_band": "₹252 - ₹265",
       "price_upper": 265.0,
-      "gmp_rs": 3.0,
-      "gmp_percent": 1.13,
+      "gmp_rs": 2.75,
+      "gmp_percent": 1.0,
       "date_range": "28 Dec - 30 Dec",
       "start_date": "28 Dec",
       "last_filing_date": "30 Dec",
       "closing_today": true,
       "status": "Open",
-      "est_listing": "₹268 (+1.13%)",
-      "subscription": "9.64x",
+      "est_listing": "₹267.75 (+1.00%)",
+      "subscription": "12.20x",
       "lot_size": "56 Shares (₹14,840)",
       "source": "IPOGuide",
       "gmp_sources": [
-        "IPOGuideGMP",
         "Alphave",
         "IPOMaster"
       ],
       "ipo_size": "₹429.07 Cr",
-      "sub_qib": "1.23x",
-      "sub_hni": "28.70x",
-      "sub_retail": "5.89x"
+      "sub_qib": "1.64x",
+      "sub_hni": "36.42x",
+      "sub_retail": "7.85x"
     },
     {
       "name": "Sagar Defence Engineering",
