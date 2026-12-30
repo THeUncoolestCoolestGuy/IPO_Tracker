@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2026-12-30T07:01:11.400157+00:00",
+  "_cached_at": "2026-12-30T09:37:20.829287+00:00",
   "data": [
     {
       "name": "Oswal Cables",
@@ -14,7 +14,7 @@
       "closing_today": true,
       "status": "Open",
       "est_listing": "₹108 (+1.89%)",
-      "subscription": "2.51x",
+      "subscription": "4.28x",
       "lot_size": "141 Shares (₹14,946)",
       "source": "IPOGuide",
       "gmp_sources": [
@@ -23,9 +23,9 @@
         "IPOMaster"
       ],
       "ipo_size": "₹453 Cr",
-      "sub_qib": "0.47x",
-      "sub_hni": "4.54x",
-      "sub_retail": "2.89x"
+      "sub_qib": "0.68x",
+      "sub_hni": "9.96x",
+      "sub_retail": "4.04x"
     },
     {
       "name": "Shriram Food Industry",
@@ -40,14 +40,14 @@
       "closing_today": true,
       "status": "Open",
       "est_listing": "",
-      "subscription": "8.11x",
+      "subscription": "10.76x",
       "lot_size": "260 Shares (₹14,820)",
       "source": "IPOGuide",
       "gmp_sources": [],
       "ipo_size": "₹150.48 Cr",
-      "sub_qib": "16.00x",
-      "sub_hni": "17.33x",
-      "sub_retail": "3.99x"
+      "sub_qib": "18.90x",
+      "sub_hni": "22.23x",
+      "sub_retail": "5.81x"
     },
     {
       "name": "Transline Technologies",
@@ -62,7 +62,7 @@
       "closing_today": true,
       "status": "Open",
       "est_listing": "₹268 (+1.13%)",
-      "subscription": "5.75x",
+      "subscription": "9.64x",
       "lot_size": "56 Shares (₹14,840)",
       "source": "IPOGuide",
       "gmp_sources": [
@@ -71,9 +71,9 @@
         "IPOMaster"
       ],
       "ipo_size": "₹429.07 Cr",
-      "sub_qib": "0.97x",
-      "sub_hni": "15.89x",
-      "sub_retail": "3.91x"
+      "sub_qib": "1.23x",
+      "sub_hni": "28.70x",
+      "sub_retail": "5.89x"
     },
     {
       "name": "Sagar Defence Engineering",
