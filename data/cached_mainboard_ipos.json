@@ -1,6 +1,31 @@
 {
-  "_cached_at": "2026-12-31T16:30:49.440829+00:00",
+  "_cached_at": "2027-01-01T02:31:02.623258+00:00",
   "data": [
+    {
+      "name": "Oswal Cables",
+      "type": "Mainboard",
+      "price_band": "₹100 - ₹106",
+      "price_upper": 106.0,
+      "gmp_rs": 2.0,
+      "gmp_percent": 1.9,
+      "date_range": "28 Dec - 30 Dec",
+      "start_date": "28 Dec",
+      "last_filing_date": "30 Dec",
+      "closing_today": false,
+      "status": "Closed",
+      "est_listing": "₹108 (+1.90%)",
+      "subscription": "5.89x",
+      "lot_size": "141 Shares (₹14,946)",
+      "source": "IPOGuide",
+      "gmp_sources": [
+        "Alphave",
+        "IPOMaster"
+      ],
+      "ipo_size": "₹453 Cr",
+      "sub_qib": "1.46x",
+      "sub_hni": "14.59x",
+      "sub_retail": "5.09x"
+    },
     {
       "name": "Transline Technologies",
       "type": "Mainboard",
@@ -47,31 +72,6 @@
       "sub_qib": "23.03x",
       "sub_hni": "24.68x",
       "sub_retail": "7.36x"
-    },
-    {
-      "name": "Oswal Cables",
-      "type": "Mainboard",
-      "price_band": "₹100 - ₹106",
-      "price_upper": 106.0,
-      "gmp_rs": 2.0,
-      "gmp_percent": 1.9,
-      "date_range": "28 Dec - 30 Dec",
-      "start_date": "28 Dec",
-      "last_filing_date": "30 Dec",
-      "closing_today": false,
-      "status": "Closed",
-      "est_listing": "₹108 (+1.90%)",
-      "subscription": "5.89x",
-      "lot_size": "141 Shares (₹14,946)",
-      "source": "IPOGuide",
-      "gmp_sources": [
-        "Alphave",
-        "IPOMaster"
-      ],
-      "ipo_size": "₹453 Cr",
-      "sub_qib": "1.46x",
-      "sub_hni": "14.59x",
-      "sub_retail": "5.09x"
     },
     {
       "name": "Sagar Defence Engineering",
