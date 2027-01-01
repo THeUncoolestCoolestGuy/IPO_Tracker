@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2027-01-01T09:56:48.455878+00:00",
+  "_cached_at": "2027-01-01T16:30:51.099973+00:00",
   "data": [
     {
       "name": "Oswal Cables",
@@ -618,7 +618,7 @@
       "last_filing_date": "TBA",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "",
+      "est_listing": "—",
       "gmp_sources": []
     },
     {
@@ -633,7 +633,7 @@
       "last_filing_date": "TBA",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "",
+      "est_listing": "—",
       "gmp_sources": []
     },
     {
@@ -648,7 +648,7 @@
       "last_filing_date": "TBA",
       "closing_today": false,
       "status": "Upcoming",
-      "est_listing": "",
+      "est_listing": "—",
       "gmp_sources": []
     }
   ]
