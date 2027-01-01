@@ -1,5 +1,5 @@
 {
-  "_cached_at": "2027-01-01T02:31:02.623258+00:00",
+  "_cached_at": "2027-01-01T07:01:07.414658+00:00",
   "data": [
     {
       "name": "Oswal Cables",
@@ -607,7 +607,7 @@
       "sub_retail": "2.88x"
     },
     {
-      "name": "Hindustan Coca Cola",
+      "name": "Aragen Life Sciences",
       "type": "Mainboard",
       "price_band": "TBA",
       "price_upper": 0.0,
@@ -637,7 +637,7 @@
       "gmp_sources": []
     },
     {
-      "name": "Aragen Life Sciences",
+      "name": "Hindustan Coca Cola",
       "type": "Mainboard",
       "price_band": "TBA",
       "price_upper": 0.0,
