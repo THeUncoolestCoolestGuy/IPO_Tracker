@@ -1,8 +1,8 @@
 {
   "admin_subscriber_report": "2027-01-01",
-  "morning": "2027-01-01",
+  "morning": "2027-01-02",
   "reminder": "2026-12-30",
-  "admin_low_gmp_morning": "2027-01-01",
+  "admin_low_gmp_morning": "2027-01-02",
   "admin_low_gmp_reminder": "2026-12-30",
   "admin_low_gmp_afternoon": "2026-12-30",
   "afternoon_reminder": "2026-12-30"
